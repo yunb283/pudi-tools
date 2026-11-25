@@ -5,6 +5,7 @@ import { pickImages, readEntryBytes, saveBlob } from './platform.js';
 import { initNotesEnhancements } from './notes-enhancements.js';
 import { previewBlocks } from './notes-markdown.js';
 import { initPreviewEditor } from './notes-preview-editor.js';
+import { createNoteSelection } from './notes-selection.js';
 
 const settingsKey = 'pudi-notes-settings-v1';
 const draftsPrefix = 'pudi-notes-draft-v1:';
@@ -38,6 +39,7 @@ export function initNotesPage() {
   const page = document.getElementById('page-notes');
   const $ = (id) => document.getElementById('nt-' + id);
   const storage = createNotesStorage();
+  const selection = createNoteSelection();
   let prefs = {};
   try {
     prefs = JSON.parse(localStorage.getItem(settingsKey)) || {};
@@ -135,7 +137,12 @@ export function initNotesPage() {
         if (!key?.startsWith(prefix)) continue;
         const relative = decodeURIComponent(key.slice(prefix.length));
         if (!entries.some((e) => e.relative === relative) && getDraft(root, relative))
-          entries.push({ relative, folder: false, modified: 0, recovered: true });
+          entries.push({
+            relative,
+            folder: false,
+            modified: 0,
+            recovered: true,
+          });
       }
     } catch {}
   }
@@ -145,11 +152,18 @@ export function initNotesPage() {
       today = new Date();
     return date.toDateString() === today.toDateString()
       ? '今天 ' +
-          date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
+          date.toLocaleTimeString('zh-CN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          })
       : date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '-');
   }
   function renderTree() {
-    const files = entries.filter((e) => !e.folder);
+    const files = entries.filter(
+      (e) => !e.folder && e.relative !== 'attachments' && !e.relative.startsWith('attachments/'),
+    );
+    selection.retain(files.map((e) => e.relative));
     $('totalCount').textContent = files.length;
     const query = $('search').value.trim().toLocaleLowerCase();
     let visible = files.filter(
@@ -159,7 +173,13 @@ export function initNotesPage() {
     );
     if (filter === 'recent')
       visible = [...visible].sort((a, b) => b.modified - a.modified).slice(0, 20);
-    const folders = new Set(entries.filter((e) => e.folder).map((e) => e.relative));
+    const folders = new Set(
+      entries
+        .filter(
+          (e) => e.folder && e.relative !== 'attachments' && !e.relative.startsWith('attachments/'),
+        )
+        .map((e) => e.relative),
+    );
     for (const file of files) {
       let parent = folderOf(file.relative);
       while (parent) {
@@ -174,6 +194,8 @@ export function initNotesPage() {
       (session?.relative === note.relative ? 'active' : '') +
       '" data-note="' +
       escapeHTML(note.relative) +
+      '" data-move-folder="' +
+      escapeHTML(folderOf(note.relative)) +
       '" style="--depth:' +
       depth +
       '" title="' +
@@ -213,7 +235,9 @@ export function initNotesPage() {
             '</span><span class="folder-count">' +
             visible.filter((e) => e.relative.startsWith(path + '/')).length +
             '</span></button>' +
-            '<div ' +
+            '<div data-move-folder="' +
+            escapeHTML(path) +
+            '" ' +
             (expanded ? '' : 'hidden') +
             '>' +
             branch(path, depth + 1) +
@@ -237,6 +261,21 @@ export function initNotesPage() {
           ? '没有找到笔记<br>试试其他关键词或筛选'
           : '笔记库还是空的<br>点击 + 创建第一篇笔记') +
         '</div>';
+    paintSelection();
+  }
+  function visibleNotes() {
+    return [...$('tree').querySelectorAll('[data-note]')]
+      .filter((row) => !row.closest('[hidden]'))
+      .map((row) => row.dataset.note);
+  }
+  function paintSelection() {
+    $('tree')
+      .querySelectorAll('[data-note]')
+      .forEach((row) => {
+        const selected = selection.has(row.dataset.note);
+        row.classList.toggle('selected', selected);
+        row.setAttribute('aria-pressed', String(selected));
+      });
   }
   function updateCursor() {
     const before = $('editor').value.slice(0, $('editor').selectionStart).split('\n');
@@ -442,6 +481,7 @@ export function initNotesPage() {
     }
   }
   function createSession(relative, document, draft) {
+    selection.replace([relative]);
     const libraryRoot = root;
     const recovering = draft && draft.content !== document.content;
     session = createNoteSession({
@@ -543,8 +583,6 @@ export function initNotesPage() {
     root = library.root;
     entries = library.entries;
     addRecoverableEntries();
-    $('libraryPath').textContent = storage.desktop ? root : '浏览器草稿（可导出为 MD）';
-    $('libraryPath').title = root;
     renderTree();
   }
   async function openLibrary(nextRoot) {
@@ -556,8 +594,6 @@ export function initNotesPage() {
     blocked = false;
     closed = new Set();
     clearError();
-    $('libraryPath').textContent = storage.desktop ? root : '浏览器草稿（可导出为 MD）';
-    $('libraryPath').title = root;
     if (storage.desktop) {
       prefs.root = root;
       persistPrefs();
@@ -592,7 +628,11 @@ export function initNotesPage() {
         void flush();
       }, 700);
   }
-  function openNew(kind = 'new', initialName = '', targetFolder = folderOf(session?.relative || '')) {
+  function openNew(
+    kind = 'new',
+    initialName = '',
+    targetFolder = folderOf(session?.relative || ''),
+  ) {
     if (busy) return;
     if (!root) {
       toast('请先选择可用的笔记库');
@@ -736,17 +776,34 @@ export function initNotesPage() {
   });
   $('editor').addEventListener('click', updateCursor);
   $('editor').addEventListener('keyup', updateCursor);
-  $('editor').addEventListener('keydown', (event) => {
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      $('editor').setRangeText('  ', $('editor').selectionStart, $('editor').selectionEnd, 'end');
-      edited();
-    }
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.key === 'Tab' &&
+        !page.classList.contains('hidden') &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true,
+  );
   $('search').addEventListener('input', renderTree);
   $('tree').addEventListener('click', (event) => {
+    if (busy) return;
     const note = event.target.closest('[data-note]');
-    if (note) void selectNote(note.dataset.note);
+    if (note) {
+      selection.click(note.dataset.note, visibleNotes(), {
+        ctrl: event.ctrlKey || event.metaKey,
+        shift: event.shiftKey,
+      });
+      paintSelection();
+      if (!event.ctrlKey && !event.metaKey && !event.shiftKey) void selectNote(note.dataset.note);
+    }
     const folder = event.target.closest('[data-folder]');
     if (folder) {
       const path = folder.dataset.folder;
@@ -801,10 +858,6 @@ export function initNotesPage() {
       }
     });
   });
-  $('openLibrary').addEventListener('click', () => {
-    if (!root) return;
-    void storage.open(root).catch((error) => toast(errorText(error)));
-  });
   const reveal = async () => {
     if (!session) return;
     try {
@@ -842,7 +895,9 @@ export function initNotesPage() {
           if (!/\.(md|markdown)$/i.test(file.name)) throw new Error('只支持 Markdown 文件');
           if (file.file?.size > NOTES_LIMIT) throw new Error('文件超过 8 MB');
           if (file.path && storage.desktop) {
-            const size = await window.__TAURI__.core.invoke('file_size', { path: file.path });
+            const size = await window.__TAURI__.core.invoke('file_size', {
+              path: file.path,
+            });
             if (size > NOTES_LIMIT) throw new Error('文件超过 8 MB');
           }
           const bytes = await readEntryBytes(file);
@@ -980,7 +1035,22 @@ export function initNotesPage() {
     toast,
     showError,
     clearError,
-    state: () => ({ root, entries, session, busy, blocked }),
+    state: () => ({
+      root,
+      entries,
+      session,
+      busy,
+      blocked,
+      selectedNotes: selection.paths,
+    }),
+    selectNotes(paths) {
+      selection.replace(paths);
+      paintSelection();
+    },
+    selectContextNote(path) {
+      if (!selection.has(path)) selection.replace([path]);
+      paintSelection();
+    },
     flush,
     withBusy,
     refreshEntries,
@@ -1029,7 +1099,17 @@ export function initNotesPage() {
       const remap = (path) => to + path.slice(from.length);
       for (const entry of entries.filter((e) => !e.folder && e.relative.startsWith(prefix))) {
         const draft = getDraft(root, entry.relative);
-        if (to && draft) writeDraft({ ...draft, relative: remap(entry.relative) }, root, remap(entry.relative));
+        if (to && draft) {
+          try {
+            localStorage.setItem(
+              draftKey(root, remap(entry.relative)),
+              JSON.stringify({ ...draft, relative: remap(entry.relative) }),
+            );
+          } catch {
+            showError('恢复草稿迁移失败，已保留旧路径下的草稿，请及时另存为。');
+            continue;
+          }
+        }
         writeDraft(null, root, entry.relative);
       }
       for (const key of Object.keys(prefs.stars)) {
@@ -1041,9 +1121,11 @@ export function initNotesPage() {
         if (to) prefs.selected[root] = remap(prefs.selected[root]);
         else delete prefs.selected[root];
       }
-      closed = new Set([...closed].flatMap((path) =>
-        path === from || path.startsWith(prefix) ? (to ? [remap(path)] : []) : [path],
-      ));
+      closed = new Set(
+        [...closed].flatMap((path) =>
+          path === from || path.startsWith(prefix) ? (to ? [remap(path)] : []) : [path],
+        ),
+      );
       persistPrefs();
     },
   });

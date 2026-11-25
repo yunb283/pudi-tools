@@ -35,7 +35,11 @@ export function createNotesStorage() {
   }
   // 静态预览模式明确标注为浏览器草稿；桌面模式绝不将此数据当作磁盘文件。
   let files = {
-    '欢迎使用笔记.md': { content: welcome, modified: Date.now(), revision: 'initial' },
+    '欢迎使用笔记.md': {
+      content: welcome,
+      modified: Date.now(),
+      revision: 'initial',
+    },
   };
   let folders = [];
   try {
@@ -66,18 +70,25 @@ export function createNotesStorage() {
       return {
         root: 'browser-drafts',
         entries: [
-          ...folders.map((relative) => ({ relative, folder: true, modified: 0 })),
-          ...Object.entries(files).map(([relative, f]) => ({
-            relative,
-            folder: false,
-            modified: f.modified,
-          })),
+          ...folders
+            .filter((path) => path.split('/')[0].toLowerCase() !== 'attachments')
+            .map((relative) => ({ relative, folder: true, modified: 0 })),
+          ...Object.entries(files)
+            .filter(([path]) => path.split('/')[0].toLowerCase() !== 'attachments')
+            .map(([relative, f]) => ({
+              relative,
+              folder: false,
+              modified: f.modified,
+            })),
         ],
       };
     },
     async read({ relative }) {
       if (!Object.hasOwn(files, relative)) throw new Error('笔记不存在');
-      return { content: files[relative].content, revision: files[relative].revision };
+      return {
+        content: files[relative].content,
+        revision: files[relative].revision,
+      };
     },
     async save({ relative, content, expected }) {
       if (new TextEncoder().encode(content).length > NOTES_LIMIT)
@@ -100,18 +111,28 @@ export function createNotesStorage() {
       if (!folders.includes(relative)) throw new Error('文件夹不存在');
       const destination = relative.slice(0, relative.lastIndexOf('/') + 1) + name;
       if (relative === destination) return;
-      if (folders.some((path) => path.toLowerCase() === destination.toLowerCase()) ||
-          Object.keys(files).some((path) => path.toLowerCase() === destination.toLowerCase()))
+      if (
+        folders.some((path) => path.toLowerCase() === destination.toLowerCase()) ||
+        Object.keys(files).some((path) => path.toLowerCase() === destination.toLowerCase())
+      )
         throw new Error('同名文件或文件夹已存在');
-      const remap = (path) => path === relative || path.startsWith(relative + '/')
-        ? destination + path.slice(relative.length) : path;
-      persist(Object.fromEntries(Object.entries(files).map(([path, file]) => [remap(path), file])),
-        folders.map(remap));
+      const remap = (path) =>
+        path === relative || path.startsWith(relative + '/')
+          ? destination + path.slice(relative.length)
+          : path;
+      persist(
+        Object.fromEntries(Object.entries(files).map(([path, file]) => [remap(path), file])),
+        folders.map(remap),
+      );
     },
     async removeFolder({ relative }) {
       if (!folders.includes(relative)) throw new Error('文件夹不存在');
-      persist(Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith(relative + '/'))),
-        folders.filter((path) => path !== relative && !path.startsWith(relative + '/')));
+      persist(
+        Object.fromEntries(
+          Object.entries(files).filter(([path]) => !path.startsWith(relative + '/')),
+        ),
+        folders.filter((path) => path !== relative && !path.startsWith(relative + '/')),
+      );
     },
     async move({ relative, destination, expected }) {
       const document = await this.read({ relative });

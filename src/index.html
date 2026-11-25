@@ -572,7 +572,10 @@
             <span class="panel-title">图片预览</span>
             <div class="bg-btns" id="conv-prev-bg"></div>
           </div>
-          <div class="canvas-wrap"><canvas id="conv-canvas"></canvas></div>          <div class="dim-label" id="conv-info">图像尺寸:- | 大小:- | 格式:-</div>
+          <div class="canvas-wrap"><canvas id="conv-canvas"></canvas></div>
+          <div class="dim-label" id="conv-info">
+            图像尺寸:- | 大小:- | 格式:-
+          </div>
           <button class="btn" id="conv-open">打开图片…(或拖入图片)</button>
           <button class="btn" id="conv-clear" disabled>清空图片</button>
           <div class="help-label">
@@ -629,13 +632,29 @@
           </div>
           <label id="conv-name-label">文件名</label>
           <input type="text" id="conv-name" placeholder="留空则沿用原文件名" />
-          <label id="conv-matte-label" for="conv-matte" hidden>JPEG 透明底色</label>
+          <label id="conv-matte-label" for="conv-matte" hidden
+            >JPEG 透明底色</label
+          >
           <input type="color" id="conv-matte" value="#000000" hidden />
           <label for="conv-width">导出尺寸</label>
           <div class="dual-row texture-dimensions">
-            <input type="number" id="conv-width" min="1" max="16384" placeholder="宽" aria-label="导出宽度" />
+            <input
+              type="number"
+              id="conv-width"
+              min="1"
+              max="16384"
+              placeholder="宽"
+              aria-label="导出宽度"
+            />
             <span>×</span>
-            <input type="number" id="conv-height" min="1" max="16384" placeholder="高" aria-label="导出高度" />
+            <input
+              type="number"
+              id="conv-height"
+              min="1"
+              max="16384"
+              placeholder="高"
+              aria-label="导出高度"
+            />
           </div>
           <label></label>
           <label class="chk">
@@ -653,10 +672,16 @@
         </label>
         <button class="btn primary" id="conv-export" disabled>导出</button>
         <div class="size-row" id="conv-batch-actions" hidden>
-          <button class="btn small" id="conv-batch-retry" disabled>重试失败项</button>
-          <button class="btn small" id="conv-batch-cancel" disabled>取消本次转换</button>
+          <button class="btn small" id="conv-batch-retry" disabled>
+            重试失败项
+          </button>
+          <button class="btn small" id="conv-batch-cancel" disabled>
+            取消本次转换
+          </button>
         </div>
-        <div class="dim-label" id="conv-dir-label">导出路径(可直接粘贴目录)</div>
+        <div class="dim-label" id="conv-dir-label">
+          导出路径(可直接粘贴目录)
+        </div>
         <div class="size-row" id="conv-dir-row">
           <input type="text" id="conv-dir" placeholder="例如 D:\Textures\out" />
           <button class="btn small" id="conv-browse" disabled>浏览…</button>
@@ -750,9 +775,23 @@
           </select>
           <label for="nrm-black">高度范围</label>
           <div class="dual-row texture-dimensions">
-            <input type="number" id="nrm-black" min="0" max="254" value="0" aria-label="高度黑点" />
+            <input
+              type="number"
+              id="nrm-black"
+              min="0"
+              max="254"
+              value="0"
+              aria-label="高度黑点"
+            />
             <span>–</span>
-            <input type="number" id="nrm-white" min="1" max="255" value="255" aria-label="高度白点" />
+            <input
+              type="number"
+              id="nrm-white"
+              min="1"
+              max="255"
+              value="255"
+              aria-label="高度白点"
+            />
           </div>
           <label>模糊半径</label>
           <div class="dual-row">
@@ -799,10 +838,25 @@
           </label>
         </div>
         <div class="size-row texture-tools">
-          <button class="btn small" id="nrm-light" type="button" aria-pressed="false" disabled>材质打光</button>
+          <button
+            class="btn small"
+            id="nrm-light"
+            type="button"
+            aria-pressed="false"
+            disabled
+          >
+            材质打光
+          </button>
           <label id="nrm-light-angle-row" class="dual-row" hidden>
             <span>光照方向</span>
-            <input type="range" id="nrm-light-angle" min="0" max="360" value="315" aria-label="光照方向" />
+            <input
+              type="range"
+              id="nrm-light-angle"
+              min="0"
+              max="360"
+              value="315"
+              aria-label="光照方向"
+            />
           </label>
         </div>
         <div class="io-row end" id="nrm-io"></div>
@@ -820,14 +874,31 @@
         <button class="btn" id="sml-open">打开图片…(或拖入图片)</button>
         <button class="btn" id="sml-clear" disabled>清空图片</button>
         <div class="size-row texture-tools">
-          <button class="btn small" id="sml-protect" type="button" aria-pressed="false" disabled>框选区域</button>
-          <button class="btn small" id="sml-protect-clear" type="button" disabled>清除选区</button>
+          <button
+            class="btn small"
+            id="sml-protect"
+            type="button"
+            aria-pressed="false"
+            disabled
+          >
+            框选区域
+          </button>
+          <button
+            class="btn small"
+            id="sml-protect-clear"
+            type="button"
+            disabled
+          >
+            清除选区
+          </button>
           <select id="sml-mask-mode" aria-label="局部融合模式" disabled>
             <option value="protect">保护框内</option>
             <option value="inside">仅融合框内</option>
           </select>
         </div>
-        <div class="help-label" id="sml-protect-hint" hidden>在原图拖出矩形，选区边缘自动羽化。</div>
+        <div class="help-label" id="sml-protect-hint" hidden>
+          在原图拖出矩形，选区边缘自动羽化。
+        </div>
         <div class="form-grid">
           <label>导出格式</label>
           <select id="sml-fmt">
@@ -918,7 +989,9 @@
             <span>在预乘空间混合,保留透明通道</span>
           </label>
         </div>
-        <div class="help-label" id="sml-heat-hint" hidden>亮线标出差异，黄色比红色更明显。</div>
+        <div class="help-label" id="sml-heat-hint" hidden>
+          亮线标出差异，黄色比红色更明显。
+        </div>
         <div class="io-row end" id="sml-io"></div>
       </div>
     </div>
@@ -928,33 +1001,115 @@
       <div class="panel sftex-panel">
         <div class="panel-head sftex-head" id="sftex-head">
           <div class="sftex-nav" id="sftex-nav">
-            <button class="btn small" type="button" data-sf-page="home.html">首页</button>
-            <button class="btn small" type="button" data-sf-page="gen/jsplacement.html">经典版</button>
-            <button class="btn small" type="button" data-sf-page="gen/jsplacement2.html">精灵 2</button>
-            <button class="btn small" type="button" data-sf-page="gen/velvet.html">柔面</button>
-            <button class="btn small" type="button" data-sf-page="gen/wyre.html">走线</button>
-            <button class="btn small" type="button" data-sf-page="gen/dotgrid.html">点阵</button>
+            <button class="btn small" type="button" data-sf-page="home.html">
+              首页
+            </button>
+            <button
+              class="btn small"
+              type="button"
+              data-sf-page="gen/jsplacement.html"
+            >
+              经典版
+            </button>
+            <button
+              class="btn small"
+              type="button"
+              data-sf-page="gen/jsplacement2.html"
+            >
+              精灵 2
+            </button>
+            <button
+              class="btn small"
+              type="button"
+              data-sf-page="gen/velvet.html"
+            >
+              柔面
+            </button>
+            <button
+              class="btn small"
+              type="button"
+              data-sf-page="gen/wyre.html"
+            >
+              走线
+            </button>
+            <button
+              class="btn small"
+              type="button"
+              data-sf-page="gen/dotgrid.html"
+            >
+              点阵
+            </button>
           </div>
           <span class="sftex-spacer"></span>
           <div class="sftex-export-group">
             <label class="sftex-size-label" for="sftex-size">尺寸</label>
-            <select id="sftex-size" class="sftex-size-select" title="生成与导出的贴图边长（像素）">
+            <select
+              id="sftex-size"
+              class="sftex-size-select"
+              title="生成与导出的贴图边长（像素）"
+            >
               <option value="512">512</option>
               <option value="1024" selected>1024</option>
               <option value="2048">2048</option>
               <option value="4096">4096</option>
               <option value="8192">8192</option>
             </select>
-            <button class="btn small sftex-export" id="sftex-export" type="button" title="导出当前预览的贴图（高度图或着色图）">导出</button>
-            <button class="btn small" id="sftex-open-dir" type="button" title="在资源管理器中打开输出目录" hidden>打开目录</button>
+            <button
+              class="btn small sftex-export"
+              id="sftex-export"
+              type="button"
+              title="导出当前预览的贴图（高度图或着色图）"
+            >
+              导出
+            </button>
+            <button
+              class="btn small"
+              id="sftex-open-dir"
+              type="button"
+              title="在资源管理器中打开输出目录"
+              hidden
+            >
+              打开目录
+            </button>
           </div>
-          <button class="btn small" id="sftex-dir" type="button" title="设置导出目录">输出目录…</button>
+          <button
+            class="btn small"
+            id="sftex-dir"
+            type="button"
+            title="设置导出目录"
+          >
+            输出目录…
+          </button>
           <span class="sftex-dir" id="sftex-dir-label"></span>
-          <button class="btn tiny" id="sftex-dir-clear" type="button" title="清除输出目录" hidden>×</button>
-          <button class="btn small" id="sftex-reload" type="button" title="重新载入生成器">重新载入</button>
+          <button
+            class="btn tiny"
+            id="sftex-dir-clear"
+            type="button"
+            title="清除输出目录"
+            hidden
+          >
+            ×
+          </button>
+          <button
+            class="btn small"
+            id="sftex-reload"
+            type="button"
+            title="重新载入生成器"
+          >
+            重新载入
+          </button>
           <span class="sftex-sep" aria-hidden="true"></span>
-          <button class="btn small" type="button" data-sf-page="settings.html">设置</button>
-          <button class="btn small" type="button" id="sftex-guide" title="查看使用指南">使用指南</button>
+          <button class="btn small" type="button" data-sf-page="settings.html">
+            设置
+          </button>
+          <button
+            class="btn small"
+            type="button"
+            id="sftex-guide"
+            title="查看使用指南"
+          >
+            使用指南
+          </button>
         </div>
         <div class="sftex-viewport" id="sftex-viewport">
           <div class="sftex-stage" id="sftex-stage">
@@ -967,8 +1122,20 @@
           </div>
         </div>
         <div class="sftex-status-row">
-          <span class="sftex-status" id="sftex-status" aria-live="polite"></span>
-          <button class="io-link" id="sftex-reveal-export" type="button" title="在资源管理器中选中刚导出的文件" hidden>导出目录</button>
+          <span
+            class="sftex-status"
+            id="sftex-status"
+            aria-live="polite"
+          ></span>
+          <button
+            class="io-link"
+            id="sftex-reveal-export"
+            type="button"
+            title="在资源管理器中选中刚导出的文件"
+            hidden
+          >
+            导出目录
+          </button>
         </div>
       </div>
     </div>
@@ -1180,7 +1347,12 @@
         </div>
         <div class="io-row end" id="gif-io"></div>
       </div>
-      <section class="panel gv-frames" id="gif-frames" aria-label="GIF 帧缩略图" hidden></section>
+      <section
+        class="panel gv-frames"
+        id="gif-frames"
+        aria-label="GIF 帧缩略图"
+        hidden
+      ></section>
     </div>
 
     <div class="page hidden" id="page-gifview">
@@ -1322,28 +1494,128 @@
         <div class="io-row end" id="gv-io"></div>
         <div class="status" id="gv-status"></div>
       </div>
-      <section class="panel gv-frames" id="gv-frames" aria-label="GIF 帧缩略图" hidden></section>
+      <section
+        class="panel gv-frames"
+        id="gv-frames"
+        aria-label="GIF 帧缩略图"
+        hidden
+      ></section>
     </div>
 
     <template id="gif-frame-strip-template">
       <div class="panel-head gv-frames-head">
-        <span class="panel-title" title="左键拖动滚动，右键打开帧操作，左右方向键切帧">帧缩略图</span>
-        <span class="dim-label" data-part="frames-count" aria-live="polite"></span>
-        <button class="btn small" data-part="frames-first" type="button" title="跳到当前帧区间的第一帧" disabled>首帧</button>
-        <button class="btn small" data-part="frames-last" type="button" title="跳到当前帧区间的最后一帧" disabled>末帧</button>
-        <button class="btn small" data-part="frames-hide" type="button" disabled>隐藏选中</button>
-        <button class="btn small" data-part="frames-restore" type="button" disabled>恢复选中</button>
-        <button class="btn small" data-part="frames-delete" type="button" title="从当前编辑中删除选中的帧" disabled>删除选中</button>
-        <button class="btn small" data-part="frames-save" type="button" title="将选中的帧保存为 PNG" disabled>保存选中</button>
+        <span
+          class="panel-title"
+          title="左键拖动滚动，右键打开帧操作，左右方向键切帧"
+          >帧缩略图</span
+        >
+        <span
+          class="dim-label"
+          data-part="frames-count"
+          aria-live="polite"
+        ></span>
+        <button
+          class="btn small"
+          data-part="frames-first"
+          type="button"
+          title="跳到当前帧区间的第一帧"
+          disabled
+        >
+          首帧
+        </button>
+        <button
+          class="btn small"
+          data-part="frames-last"
+          type="button"
+          title="跳到当前帧区间的最后一帧"
+          disabled
+        >
+          末帧
+        </button>
+        <button
+          class="btn small"
+          data-part="frames-hide"
+          type="button"
+          disabled
+        >
+          隐藏选中
+        </button>
+        <button
+          class="btn small"
+          data-part="frames-restore"
+          type="button"
+          disabled
+        >
+          恢复选中
+        </button>
+        <button
+          class="btn small"
+          data-part="frames-delete"
+          type="button"
+          title="从当前编辑中删除选中的帧"
+          disabled
+        >
+          删除选中
+        </button>
+        <button
+          class="btn small"
+          data-part="frames-save"
+          type="button"
+          title="将选中的帧保存为 PNG"
+          disabled
+        >
+          保存选中
+        </button>
       </div>
-      <div class="gv-strip" data-part="strip" role="group" aria-label="GIF 帧，左右方向键切帧，Ctrl 多选，Shift 连选"></div>
-      <div class="gv-frame-menu" data-part="frame-menu" role="menu" aria-label="帧操作" hidden>
-        <button type="button" role="menuitem" tabindex="-1" data-command="frames-hide">隐藏</button>
-        <button type="button" role="menuitem" tabindex="-1" data-command="frames-restore">恢复显示</button>
-        <button type="button" role="menuitem" tabindex="-1" data-command="frames-delete">删除</button>
-        <button type="button" role="menuitem" tabindex="-1" data-command="frames-save">保存为 PNG</button>
+      <div
+        class="gv-strip"
+        data-part="strip"
+        role="group"
+        aria-label="GIF 帧，左右方向键切帧，Ctrl 多选，Shift 连选"
+      ></div>
+      <div
+        class="gv-frame-menu"
+        data-part="frame-menu"
+        role="menu"
+        aria-label="帧操作"
+        hidden
+      >
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          data-command="frames-hide"
+        >
+          隐藏
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          data-command="frames-restore"
+        >
+          恢复显示
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          data-command="frames-delete"
+        >
+          删除
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          data-command="frames-save"
+        >
+          保存为 PNG
+        </button>
       </div>
-      <div class="dim-label" data-part="frames-empty" hidden>所有帧均已删除。重新打开 GIF 可重新编辑。</div>
+      <div class="dim-label" data-part="frames-empty" hidden>
+        所有帧均已删除。重新打开 GIF 可重新编辑。
+      </div>
     </template>
 
     <div class="page hidden" id="page-video">
@@ -1863,8 +2135,12 @@
           />
           <button class="btn small" id="dl-fetch">解析</button>
         </div>
-        <div class="dim-label" style="font-size: 11px; padding: 4px 2px 0; opacity: 0.75">
-          左键点击链接框查看 / 选取历史记录，右键可复制、剪切、粘贴；解析过的链接自动记入历史（本机保存）。
+        <div
+          class="dim-label"
+          style="font-size: 11px; padding: 4px 2px 0; opacity: 0.75"
+        >
+          左键点击链接框查看 /
+          选取历史记录，右键可复制、剪切、粘贴；解析过的链接自动记入历史（本机保存）。
         </div>
         <div
           class="canvas-wrap"
@@ -2008,7 +2284,9 @@
       <div class="panel" style="flex: 2 1 0; min-width: 0">
         <div class="panel-head">
           <span class="panel-title">PDF 预览</span>
-          <span class="dim-label pdf-file-name" id="pdf-file-name">未载入 PDF</span>
+          <span class="dim-label pdf-file-name" id="pdf-file-name"
+            >未载入 PDF</span
+          >
           <select id="pdf-zoom" class="pdf-zoom" title="预览缩放">
             <option value="fit">适应窗口</option>
             <option value="1">原始尺寸</option>
@@ -2064,7 +2342,10 @@
             <span class="dim-label" id="pdf-quality-num">100</span>
           </div>
           <label>输出分辨率</label>
-          <select id="pdf-dpi" title="按 72 DPI 为 1 倍换算，300 DPI 是常见的印刷精度">
+          <select
+            id="pdf-dpi"
+            title="按 72 DPI 为 1 倍换算，300 DPI 是常见的印刷精度"
+          >
             <option value="1.3333">屏幕 96 DPI</option>
             <option value="2.0833">高清 150 DPI</option>
             <option value="4.1667" selected>打印 300 DPI（推荐）</option>
@@ -2072,8 +2353,12 @@
           </select>
           <label>导出范围</label>
           <div class="seg-row" id="pdf-range">
-            <button class="btn on" data-range="all" type="button">全部页</button>
-            <button class="btn" data-range="current" type="button">当前页</button>
+            <button class="btn on" data-range="all" type="button">
+              全部页
+            </button>
+            <button class="btn" data-range="current" type="button">
+              当前页
+            </button>
           </div>
           <label>导出路径</label>
           <div class="size-row">
@@ -2083,7 +2368,9 @@
               readonly
               placeholder="默认在 PDF 同级新建同名文件夹"
             />
-            <button class="btn small" id="pdf-browse" type="button">更改…</button>
+            <button class="btn small" id="pdf-browse" type="button">
+              更改…
+            </button>
           </div>
         </div>
         <button class="btn primary" id="pdf-export" disabled>导出</button>
@@ -2104,7 +2391,8 @@
         <button class="btn" id="pdf-open">打开 PDF…（或把 PDF 拖进来）</button>
         <div class="status" id="pdf-export-status"></div>
         <div class="help-label">
-          导出默认落在 PDF 所在文件夹里一个与 PDF 同名的新文件夹中，图片按页码命名（文档_001.png、文档_002.png…）。<br />
+          导出默认落在 PDF 所在文件夹里一个与 PDF
+          同名的新文件夹中，图片按页码命名（文档_001.png、文档_002.png…）。<br />
           默认输出 300 DPI、无损 PNG，适合直接拿去印刷；JPEG 可另调品质。
         </div>
       </div>
@@ -2115,7 +2403,9 @@
       <div class="panel" style="flex: 2 1 0; min-width: 0">
         <div class="panel-head">
           <span class="panel-title">Word 预览</span>
-          <span class="dim-label pdf-file-name" id="word-file-name">未载入 Word</span>
+          <span class="dim-label pdf-file-name" id="word-file-name"
+            >未载入 Word</span
+          >
           <select id="word-zoom" class="pdf-zoom" title="预览缩放">
             <option value="fit">适应窗口</option>
             <option value="1">原始尺寸</option>
@@ -2141,7 +2431,9 @@
             />
             <button class="btn small" id="word-jump" type="button">跳转</button>
           </span>
-          <span class="dim-label">/ <span id="word-page-total">0</span> 页</span>
+          <span class="dim-label"
+            >/ <span id="word-page-total">0</span> 页</span
+          >
           <button class="btn small" id="word-next" type="button">下一页</button>
         </div>
         <div class="status" id="word-status"></div>
@@ -2172,7 +2464,10 @@
             <span class="dim-label" id="word-quality-num">100</span>
           </div>
           <label id="word-dpi-label" for="word-dpi">图片分辨率</label>
-          <select id="word-dpi" title="按 72 DPI 为 1 倍换算，300 DPI 是常见的印刷精度">
+          <select
+            id="word-dpi"
+            title="按 72 DPI 为 1 倍换算，300 DPI 是常见的印刷精度"
+          >
             <option value="1.3333">屏幕 96 DPI</option>
             <option value="2.0833">高清 150 DPI</option>
             <option value="4.1667" selected>打印 300 DPI（推荐）</option>
@@ -2180,8 +2475,12 @@
           </select>
           <label>导出范围</label>
           <div class="seg-row" id="word-range">
-            <button class="btn on" data-range="all" type="button">全部页</button>
-            <button class="btn" data-range="current" type="button">当前页</button>
+            <button class="btn on" data-range="all" type="button">
+              全部页
+            </button>
+            <button class="btn" data-range="current" type="button">
+              当前页
+            </button>
           </div>
           <label>导出路径</label>
           <div class="size-row">
@@ -2191,7 +2490,9 @@
               readonly
               placeholder="默认在 Word 同级新建同名文件夹"
             />
-            <button class="btn small" id="word-browse" type="button">更改…</button>
+            <button class="btn small" id="word-browse" type="button">
+              更改…
+            </button>
           </div>
         </div>
         <button class="btn primary" id="word-export" disabled>导出</button>
@@ -2209,10 +2510,13 @@
           </div>
           <span class="dim-label" id="word-progress-text">0%</span>
         </div>
-        <button class="btn" id="word-open">打开 Word…（或拖入 DOC / DOCX）</button>
+        <button class="btn" id="word-open">
+          打开 Word…（或拖入 DOC / DOCX）
+        </button>
         <div class="status" id="word-export-status"></div>
         <div class="help-label">
-          使用本机 Microsoft Word 或 LibreOffice 排版。支持 DOC、DOCX，可导出 PNG、JPEG 或 PDF。
+          使用本机 Microsoft Word 或 LibreOffice 排版。支持 DOC、DOCX，可导出
+          PNG、JPEG 或 PDF。
         </div>
       </div>
     </div>
@@ -2278,7 +2582,9 @@
                 <label>小时格式</label>
                 <div class="seg-row" id="fc-fmt">
                   <button class="btn" type="button" data-fmt="12h">12h</button>
-                  <button class="btn on" type="button" data-fmt="24h">24h</button>
+                  <button class="btn on" type="button" data-fmt="24h">
+                    24h
+                  </button>
                 </div>
                 <label>缩放比例</label>
                 <div class="dual-row">
@@ -2421,7 +2727,9 @@
           <span class="panel-title" id="rn-rule-title">整体</span>
         </div>
         <div class="rn-preset-bar">
-          <select id="rn-presetList" title="已保存的规则预设"><option value="">— 当前 —</option></select>
+          <select id="rn-presetList" title="已保存的规则预设">
+            <option value="">— 当前 —</option>
+          </select>
           <button class="btn tiny" id="rn-presetSave">保存</button>
           <button class="btn tiny" id="rn-presetSaveAs">另存为…</button>
           <button class="btn tiny" id="rn-presetDelete" disabled>删除</button>
@@ -2441,24 +2749,104 @@
           <section class="rn-group" data-group="overall">
             <div class="rn-group-title">文件名</div>
             <div class="rn-radio-grid">
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="keep" checked />保持不变</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="upper" />全部大写</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="lower" />全部小写</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="title" />首字母大写</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="random" />随机数</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="increase" />数字递增</label>
-              <label class="rn-opt"><input type="radio" name="rn-nameMode" value="prefixNum" />前缀+数字</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="keep"
+                  checked
+                />保持不变</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="upper"
+                />全部大写</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="lower"
+                />全部小写</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="title"
+                />首字母大写</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="random"
+                />随机数</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="increase"
+                />数字递增</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-nameMode"
+                  value="prefixNum"
+                />前缀+数字</label
+              >
             </div>
             <div class="rn-row" id="rn-inc-row" hidden>
-              <label class="rn-field"><span>递增起始</span><input type="number" id="rn-incStart" value="1" min="0" step="1" /></label>
-              <label class="rn-field"><span>位数</span><input type="number" id="rn-incDigits" value="0" min="0" max="9" /></label>
+              <label class="rn-field"
+                ><span>递增起始</span
+                ><input
+                  type="number"
+                  id="rn-incStart"
+                  value="1"
+                  min="0"
+                  step="1"
+              /></label>
+              <label class="rn-field"
+                ><span>位数</span
+                ><input
+                  type="number"
+                  id="rn-incDigits"
+                  value="0"
+                  min="0"
+                  max="9"
+              /></label>
             </div>
             <div class="rn-row" id="rn-prefix-row" hidden>
-              <label class="rn-field"><span>前缀</span><input type="text" id="rn-numPrefix" placeholder="如 IMG_" /></label>
-              <label class="rn-field"><span>起始</span><input type="number" id="rn-numStart" value="1" min="0" step="1" /></label>
-              <label class="rn-field"><span>位数</span><input type="number" id="rn-numDigits" value="3" min="0" max="9" /></label>
+              <label class="rn-field"
+                ><span>前缀</span
+                ><input type="text" id="rn-numPrefix" placeholder="如 IMG_"
+              /></label>
+              <label class="rn-field"
+                ><span>起始</span
+                ><input
+                  type="number"
+                  id="rn-numStart"
+                  value="1"
+                  min="0"
+                  step="1"
+              /></label>
+              <label class="rn-field"
+                ><span>位数</span
+                ><input
+                  type="number"
+                  id="rn-numDigits"
+                  value="3"
+                  min="0"
+                  max="9"
+              /></label>
             </div>
-            <div class="rn-help" id="rn-num-help" hidden>位数 0 表示不补位；填 3 得到 001、002…</div>
+            <div class="rn-help" id="rn-num-help" hidden>
+              位数 0 表示不补位；填 3 得到 001、002…
+            </div>
             <div class="rn-group-title">文本转换</div>
             <select id="rn-convert">
               <option value="none">不选择</option>
@@ -2470,11 +2858,34 @@
             </select>
             <div class="rn-group-title">扩展名</div>
             <div class="rn-radio-grid two">
-              <label class="rn-opt"><input type="radio" name="rn-extMode" value="keep" checked />保持不变</label>
-              <label class="rn-opt"><input type="radio" name="rn-extMode" value="upper" />全部大写</label>
-              <label class="rn-opt"><input type="radio" name="rn-extMode" value="lower" />全部小写</label>
-              <label class="rn-opt"><input type="radio" name="rn-extMode" value="del" />删除</label>
-              <label class="rn-opt"><input type="radio" name="rn-extMode" value="to" />改为</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-extMode"
+                  value="keep"
+                  checked
+                />保持不变</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-extMode"
+                  value="upper"
+                />全部大写</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-extMode"
+                  value="lower"
+                />全部小写</label
+              >
+              <label class="rn-opt"
+                ><input type="radio" name="rn-extMode" value="del" />删除</label
+              >
+              <label class="rn-opt"
+                ><input type="radio" name="rn-extMode" value="to" />改为</label
+              >
             </div>
             <div class="rn-row" id="rn-ext-to-row" hidden>
               <select id="rn-extTo">
@@ -2488,113 +2899,284 @@
                 <option value="7z">7z</option>
                 <option value="__custom">自定义…</option>
               </select>
-              <input type="text" id="rn-extToCustom" placeholder="不含点号" hidden />
+              <input
+                type="text"
+                id="rn-extToCustom"
+                placeholder="不含点号"
+                hidden
+              />
             </div>
             <div class="rn-help">
-              转换按「替换 → 删除 → 序号 → 模板 → 添加 → 大小写 → 文本转换 → 扩展名」的顺序叠加，各页开关互不影响。
+              转换按「替换 → 删除 → 序号 → 模板 → 添加 → 大小写 → 文本转换 →
+              扩展名」的顺序叠加，各页开关互不影响。
             </div>
           </section>
 
           <!-- 替换 -->
           <section class="rn-group" data-group="replace" hidden>
-            <label class="rn-chk"><input type="checkbox" id="rn-replaceOn" /><span>启用替换</span></label>
-            <label class="rn-field"><span>查找</span><input type="text" id="rn-replaceFind" placeholder="要替换的文字或正则" /></label>
-            <label class="rn-field"><span>替换为</span><input type="text" id="rn-replaceTo" placeholder="留空即删除该文字" /></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-replaceOn" /><span
+                >启用替换</span
+              ></label
+            >
+            <label class="rn-field"
+              ><span>查找</span
+              ><input
+                type="text"
+                id="rn-replaceFind"
+                placeholder="要替换的文字或正则"
+            /></label>
+            <label class="rn-field"
+              ><span>替换为</span
+              ><input
+                type="text"
+                id="rn-replaceTo"
+                placeholder="留空即删除该文字"
+            /></label>
             <div class="rn-row">
-              <label class="rn-opt"><input type="checkbox" id="rn-replaceRegex" />正则表达式</label>
-              <label class="rn-opt"><input type="checkbox" id="rn-replaceCase" />区分大小写</label>
+              <label class="rn-opt"
+                ><input type="checkbox" id="rn-replaceRegex" />正则表达式</label
+              >
+              <label class="rn-opt"
+                ><input type="checkbox" id="rn-replaceCase" />区分大小写</label
+              >
             </div>
             <div class="rn-group-title">替换范围</div>
             <div class="rn-radio-grid">
-              <label class="rn-opt"><input type="radio" name="rn-replaceTarget" value="both" checked />主名和扩展名</label>
-              <label class="rn-opt"><input type="radio" name="rn-replaceTarget" value="name" />仅主名</label>
-              <label class="rn-opt"><input type="radio" name="rn-replaceTarget" value="ext" />仅扩展名</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-replaceTarget"
+                  value="both"
+                  checked
+                />主名和扩展名</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-replaceTarget"
+                  value="name"
+                />仅主名</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-replaceTarget"
+                  value="ext"
+                />仅扩展名</label
+              >
             </div>
             <div class="rn-help">
-              正则下可用 <code>$1</code> 引用捕获组，如查找 <code>^(\d+)_</code> 替换为 <code>img$1-</code>。
+              正则下可用 <code>$1</code> 引用捕获组，如查找
+              <code>^(\d+)_</code> 替换为 <code>img$1-</code>。
             </div>
           </section>
 
           <!-- 添加 -->
           <section class="rn-group" data-group="add" hidden>
-            <label class="rn-chk"><input type="checkbox" id="rn-addOn" /><span>启用添加</span></label>
-            <label class="rn-field"><span>前缀</span><input type="text" id="rn-addPrefix" /></label>
-            <label class="rn-field"><span>后缀</span><input type="text" id="rn-addSuffix" /></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-addOn" /><span
+                >启用添加</span
+              ></label
+            >
+            <label class="rn-field"
+              ><span>前缀</span><input type="text" id="rn-addPrefix"
+            /></label>
+            <label class="rn-field"
+              ><span>后缀</span><input type="text" id="rn-addSuffix"
+            /></label>
             <div class="rn-group-title">添加位置</div>
             <div class="rn-radio-grid two">
-              <label class="rn-opt"><input type="radio" name="rn-addTarget" value="name" checked />文件名（扩展名前）</label>
-              <label class="rn-opt"><input type="radio" name="rn-addTarget" value="full" />整个文件名（含扩展名）</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-addTarget"
+                  value="name"
+                  checked
+                />文件名（扩展名前）</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-addTarget"
+                  value="full"
+                />整个文件名（含扩展名）</label
+              >
             </div>
           </section>
 
           <!-- 删除 -->
           <section class="rn-group" data-group="remove" hidden>
-            <label class="rn-chk"><input type="checkbox" id="rn-removeOn" /><span>启用删除</span></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-removeOn" /><span
+                >启用删除</span
+              ></label
+            >
             <div class="rn-radio-grid two">
-              <label class="rn-opt"><input type="radio" name="rn-removeMode" value="content" checked />按内容</label>
-              <label class="rn-opt"><input type="radio" name="rn-removeMode" value="position" />按位置</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-removeMode"
+                  value="content"
+                  checked
+                />按内容</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-removeMode"
+                  value="position"
+                />按位置</label
+              >
             </div>
             <div id="rn-remove-content">
-              <label class="rn-field"><span>删除内容</span><input type="text" id="rn-removeContent" /></label>
+              <label class="rn-field"
+                ><span>删除内容</span><input type="text" id="rn-removeContent"
+              /></label>
               <div class="rn-row">
-                <label class="rn-opt"><input type="checkbox" id="rn-removeRegex" />正则表达式</label>
-                <label class="rn-opt"><input type="checkbox" id="rn-removeCase" />区分大小写</label>
+                <label class="rn-opt"
+                  ><input
+                    type="checkbox"
+                    id="rn-removeRegex"
+                  />正则表达式</label
+                >
+                <label class="rn-opt"
+                  ><input type="checkbox" id="rn-removeCase" />区分大小写</label
+                >
               </div>
             </div>
             <div class="rn-row" id="rn-remove-position" hidden>
-              <label class="rn-field"><span>从第</span><input type="number" id="rn-posFrom" value="1" min="1" /></label>
-              <label class="rn-field"><span>到第</span><input type="number" id="rn-posTo" value="0" min="0" /></label>
+              <label class="rn-field"
+                ><span>从第</span
+                ><input type="number" id="rn-posFrom" value="1" min="1"
+              /></label>
+              <label class="rn-field"
+                ><span>到第</span
+                ><input type="number" id="rn-posTo" value="0" min="0"
+              /></label>
               <span class="rn-help">位置按字符计，结束填 0 表示删到末尾</span>
             </div>
           </section>
 
           <!-- 序号 -->
           <section class="rn-group" data-group="seq" hidden>
-            <label class="rn-chk"><input type="checkbox" id="rn-seqOn" /><span>启用序号</span></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-seqOn" /><span
+                >启用序号</span
+              ></label
+            >
             <div class="rn-row">
-              <label class="rn-field"><span>起始</span><input type="number" id="rn-seqStart" value="1" /></label>
-              <label class="rn-field"><span>步长</span><input type="number" id="rn-seqStep" value="1" /></label>
-              <label class="rn-field"><span>位数</span><input type="number" id="rn-seqDigits" value="2" min="0" max="9" /></label>
+              <label class="rn-field"
+                ><span>起始</span
+                ><input type="number" id="rn-seqStart" value="1"
+              /></label>
+              <label class="rn-field"
+                ><span>步长</span
+                ><input type="number" id="rn-seqStep" value="1"
+              /></label>
+              <label class="rn-field"
+                ><span>位数</span
+                ><input
+                  type="number"
+                  id="rn-seqDigits"
+                  value="2"
+                  min="0"
+                  max="9"
+              /></label>
             </div>
             <div class="rn-row">
-              <label class="rn-field"><span>补位</span>
+              <label class="rn-field"
+                ><span>补位</span>
                 <select id="rn-seqPad" style="width: 92px">
                   <option value="0">前导 0</option>
                   <option value="space">前导空格</option>
                   <option value="none">不补位</option>
                 </select>
               </label>
-              <label class="rn-field"><span>分隔符</span><input type="text" id="rn-seqSep" value="_" style="width: 56px" /></label>
+              <label class="rn-field"
+                ><span>分隔符</span
+                ><input
+                  type="text"
+                  id="rn-seqSep"
+                  value="_"
+                  style="width: 56px"
+              /></label>
             </div>
             <div class="rn-group-title">序号位置</div>
             <div class="rn-radio-grid">
-              <label class="rn-opt"><input type="radio" name="rn-seqPos" value="before" checked />名称前</label>
-              <label class="rn-opt"><input type="radio" name="rn-seqPos" value="after" />名称后</label>
-              <label class="rn-opt"><input type="radio" name="rn-seqPos" value="template" />仅模板引用</label>
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-seqPos"
+                  value="before"
+                  checked
+                />名称前</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-seqPos"
+                  value="after"
+                />名称后</label
+              >
+              <label class="rn-opt"
+                ><input
+                  type="radio"
+                  name="rn-seqPos"
+                  value="template"
+                />仅模板引用</label
+              >
             </div>
           </section>
 
           <!-- 模板 -->
           <section class="rn-group" data-group="template" hidden>
-            <label class="rn-chk"><input type="checkbox" id="rn-tplOn" /><span>启用模板（整名重建）</span></label>
-            <label class="rn-field"><span>模板</span><input type="text" id="rn-tplText" placeholder="{name}_{num}" /></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-tplOn" /><span
+                >启用模板（整名重建）</span
+              ></label
+            >
+            <label class="rn-field"
+              ><span>模板</span
+              ><input type="text" id="rn-tplText" placeholder="{name}_{num}"
+            /></label>
             <div class="rn-help">
-              可用变量：<code>{name}</code> 已处理的主名 · <code>{ext}</code> 扩展名 · <code>{num}</code> 序号 ·
-              <code>{index}</code> 行号 · <code>{date}</code> 文件修改日期 · <code>{time}</code> 修改时间 ·
-              <code>{mtime}</code> 修改时间戳 · <code>{parent}</code> 所在目录名 · <code>{rand}</code> 6 位随机数
+              可用变量：<code>{name}</code> 已处理的主名 ·
+              <code>{ext}</code> 扩展名 · <code>{num}</code> 序号 ·
+              <code>{index}</code> 行号 · <code>{date}</code> 文件修改日期 ·
+              <code>{time}</code> 修改时间 · <code>{mtime}</code> 修改时间戳 ·
+              <code>{parent}</code> 所在目录名 · <code>{rand}</code> 6 位随机数
             </div>
           </section>
 
           <!-- 选项 -->
           <section class="rn-group" data-group="options" hidden>
             <div class="rn-group-title">过滤（只处理命中的行）</div>
-            <label class="rn-field"><span>关键字</span><input type="text" id="rn-filterKw" placeholder="留空不过滤" /></label>
-            <label class="rn-field"><span>扩展名</span><input type="text" id="rn-filterExt" placeholder="如 png, jpg" /></label>
+            <label class="rn-field"
+              ><span>关键字</span
+              ><input type="text" id="rn-filterKw" placeholder="留空不过滤"
+            /></label>
+            <label class="rn-field"
+              ><span>扩展名</span
+              ><input type="text" id="rn-filterExt" placeholder="如 png, jpg"
+            /></label>
             <div class="rn-group-title">导入</div>
-            <label class="rn-chk"><input type="checkbox" id="rn-importRecursive" /><span>导入文件夹时一并纳入子文件夹</span></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-importRecursive" /><span
+                >导入文件夹时一并纳入子文件夹</span
+              ></label
+            >
             <div class="rn-group-title">执行</div>
-            <label class="rn-chk"><input type="checkbox" id="rn-confirmExec" checked /><span>改名前弹出确认</span></label>
-            <label class="rn-chk"><input type="checkbox" id="rn-skipConflict" checked /><span>存在重名冲突时拒绝执行</span></label>
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-confirmExec" checked /><span
+                >改名前弹出确认</span
+              ></label
+            >
+            <label class="rn-chk"
+              ><input type="checkbox" id="rn-skipConflict" checked /><span
+                >存在重名冲突时拒绝执行</span
+              ></label
+            >
             <div class="rn-help">
               撤销/重做保存在本地，关闭程序后仍可恢复；每次执行改名都会留下一条可撤销记录。
             </div>
@@ -2606,7 +3188,8 @@
       <div class="panel rn-list">
         <div class="panel-head">
           <span class="panel-title" id="rn-listTitle">文件列表</span>
-          <label class="rn-sort-ctl"><span>排序</span>
+          <label class="rn-sort-ctl"
+            ><span>排序</span>
             <select id="rn-sortBy" title="排序方式">
               <option value="none">默认</option>
               <option value="name">名称</option>
@@ -2615,7 +3198,14 @@
               <option value="size">大小</option>
             </select>
           </label>
-          <button class="btn tiny rn-sort-dir" id="rn-sortDir" title="升序 / 降序" disabled>↑</button>
+          <button
+            class="btn tiny rn-sort-dir"
+            id="rn-sortDir"
+            title="升序 / 降序"
+            disabled
+          >
+            ↑
+          </button>
           <button class="btn tiny" id="rn-btnSelectAll">全选</button>
           <button class="btn tiny" id="rn-btnInvert">反选</button>
           <button class="btn tiny" id="rn-btnImportFiles">导入文件</button>
@@ -2640,7 +3230,9 @@
           </table>
           <div class="rn-empty-hint" id="rn-emptyHint">
             <div>拖入文件或文件夹到这里，或用右上角「导入」按钮选择</div>
-            <div class="rn-help">改名规则在左侧各页设置，所有启用的规则会同时叠加，新文件名实时预览</div>
+            <div class="rn-help">
+              改名规则在左侧各页设置，所有启用的规则会同时叠加，新文件名实时预览
+            </div>
           </div>
         </div>
         <div class="rn-foot">
@@ -2652,10 +3244,20 @@
       </div>
 
       <div class="rn-modal-scrim" id="rn-modalScrim" hidden>
-        <div class="rn-modal" role="dialog" aria-modal="true" aria-labelledby="rn-modalTitle">
+        <div
+          class="rn-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rn-modalTitle"
+        >
           <div class="rn-modal-title" id="rn-modalTitle"></div>
           <div class="rn-modal-body">
-            <input class="rn-modal-input" id="rn-modalInput" type="text" hidden />
+            <input
+              class="rn-modal-input"
+              id="rn-modalInput"
+              type="text"
+              hidden
+            />
             <div class="rn-modal-text" id="rn-modalText" hidden></div>
           </div>
           <div class="rn-modal-actions">
@@ -2738,7 +3340,9 @@
             <path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" />
           </symbol>
           <symbol id="nt-i-refresh" viewBox="0 0 24 24">
-            <path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3" />
+            <path
+              d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3"
+            />
           </symbol>
         </defs>
       </svg>
@@ -2803,19 +3407,9 @@
             </div>
           </div>
           <div class="tree" id="nt-tree"></div>
-          <div class="library">
-            <div class="library-label">
-              <span class="local-dot"></span>本地笔记库
-            </div>
-            <div class="library-path" id="nt-libraryPath">正在打开笔记库…</div>
-            <div class="library-actions">
-              <button id="nt-openLibrary">
-                <svg><use href="#nt-i-folder" /></svg>打开文件夹</button
-              ><button id="nt-changeLibrary">更改位置</button>
-            </div>
-          </div>
-          <div class="prototype-note" id="nt-storageHint">
-            自动保存 · 独立 Markdown 文件
+          <div class="prototype-note">
+            <span id="nt-storageHint">自动保存 · 独立 Markdown 文件</span>
+            <button id="nt-changeLibrary">更改位置</button>
           </div>
         </aside>
         <section class="workspace" aria-label="Markdown 笔记编辑器">
@@ -2852,7 +3446,11 @@
             </div>
           </header>
           <div class="toolbar">
-            <div class="format-tools" role="group" aria-label="Markdown 格式工具">
+            <div
+              class="format-tools"
+              role="group"
+              aria-label="Markdown 格式工具"
+            >
               <button
                 class="icon"
                 data-format="heading"
@@ -2915,9 +3513,10 @@
             </div>
             <div class="view-switch" role="group" aria-label="视图模式">
               <button data-mode="edit" aria-pressed="false">编辑</button
-              ><button data-mode="split" aria-pressed="false">
-                分栏</button
-              ><button data-mode="preview" class="active" aria-pressed="true">预览</button>
+              ><button data-mode="split" aria-pressed="false">分栏</button
+              ><button data-mode="preview" class="active" aria-pressed="true">
+                预览
+              </button>
             </div>
           </div>
           <div class="error-banner" id="nt-errorBanner" role="alert" hidden>
@@ -2936,7 +3535,12 @@
               <svg><use href="#nt-i-plus" /></svg>新建笔记
             </button>
           </div>
-          <div class="editor-area" hidden data-mode="preview" id="nt-editorArea">
+          <div
+            class="editor-area"
+            hidden
+            data-mode="preview"
+            id="nt-editorArea"
+          >
             <section class="pane source-pane" aria-label="Markdown 源码">
               <div class="pane-label">
                 <span
@@ -2963,7 +3567,15 @@
                 ><span><span class="local-dot"></span>实时渲染</span>
               </div>
               <div class="preview-scroll" id="nt-previewScroll">
-                <article class="markdown" id="nt-preview" role="textbox" aria-label="预览编辑内容" aria-multiline="true" contenteditable="false" spellcheck="false"></article>
+                <article
+                  class="markdown"
+                  id="nt-preview"
+                  role="textbox"
+                  aria-label="预览编辑内容"
+                  aria-multiline="true"
+                  contenteditable="false"
+                  spellcheck="false"
+                ></article>
               </div>
             </section>
           </div>
@@ -2973,7 +3585,8 @@
               id="nt-footerLocation"
               title="查看本地文件位置"
             >
-              <svg><use href="#nt-i-folder" /></svg><span id="nt-filePath"></span
+              <svg><use href="#nt-i-folder" /></svg
+              ><span id="nt-filePath"></span
               ><svg><use href="#nt-i-external" /></svg>
             </button>
             <div class="status-info">
@@ -3025,7 +3638,8 @@
           ><select class="dialog-input" id="nt-targetFolder"></select>
           <p id="nt-newHelp">笔记将以 UTF-8 编码保存为独立的 .md 文件。</p>
           <div class="dialog-actions">
-            <button class="btn" type="button" data-close="nt-newDialog">取消</button
+            <button class="btn" type="button" data-close="nt-newDialog">
+              取消</button
             ><button class="btn primary" id="nt-createButton" type="submit">
               创建笔记
             </button>
@@ -3033,7 +3647,9 @@
         </form>
       </dialog>
       <dialog id="nt-confirmDialog" aria-labelledby="nt-confirmTitle">
-        <div class="dialog-head"><h2 id="nt-confirmTitle">重新载入笔记</h2></div>
+        <div class="dialog-head">
+          <h2 id="nt-confirmTitle">重新载入笔记</h2>
+        </div>
         <p id="nt-confirmText"></p>
         <div class="dialog-actions">
           <button class="btn" id="nt-confirmCancel">取消</button
@@ -3195,30 +3811,68 @@
           <div class="view-tools">
             <button class="view-btn" id="fm-fit" type="button">适配窗口</button>
             <button class="view-btn" id="fm-actual" type="button">100%</button>
-            <button class="view-btn" id="fm-reset" type="button">重置位置</button>
+            <button class="view-btn" id="fm-reset" type="button">
+              重置位置
+            </button>
           </div>
         </div>
         <div class="canvas-wrap fm-stage" id="fm-stage">
           <canvas id="fm-canvas"></canvas>
         </div>
-        <div class="dim-label" id="fm-info">画布：1024 × 1024 | 视图：适配 | 坐标：-</div>
+        <div class="dim-label" id="fm-info">
+          画布：1024 × 1024 | 视图：适配 | 坐标：-
+        </div>
         <div class="seg-row" id="fm-tool-row">
-          <button class="btn on" id="fm-tool-draw" data-tool="draw" type="button">绘制流向</button>
-          <button class="btn" id="fm-tool-erase" data-tool="erase" type="button">擦除</button>
-          <button class="btn" id="fm-tool-blur" data-tool="blur" type="button">柔化</button>
-          <button class="btn" id="fm-tool-sample" data-tool="sample" type="button">吸管</button>
-          <button class="btn" id="fm-tool-select" data-tool="select" type="button">选区</button>
+          <button
+            class="btn on"
+            id="fm-tool-draw"
+            data-tool="draw"
+            type="button"
+          >
+            绘制流向
+          </button>
+          <button
+            class="btn"
+            id="fm-tool-erase"
+            data-tool="erase"
+            type="button"
+          >
+            擦除
+          </button>
+          <button class="btn" id="fm-tool-blur" data-tool="blur" type="button">
+            柔化
+          </button>
+          <button
+            class="btn"
+            id="fm-tool-sample"
+            data-tool="sample"
+            type="button"
+          >
+            吸管
+          </button>
+          <button
+            class="btn"
+            id="fm-tool-select"
+            data-tool="select"
+            type="button"
+          >
+            选区
+          </button>
         </div>
         <div class="ctrl-row wrap">
           <button class="btn small" id="fm-undo" type="button">撤销</button>
           <button class="btn small" id="fm-redo" type="button">重做</button>
-          <button class="btn small" id="fm-clear" type="button">清空画布</button>
+          <button class="btn small" id="fm-clear" type="button">
+            清空画布
+          </button>
           <span class="spacer"></span>
           <span class="dim-label" id="fm-history">历史：0 步</span>
         </div>
         <div class="help-label">
-          左键拖动绘制流向（渐进叠加，不覆盖旧笔触）；右键拖动擦除；中键 / 空格拖动平移，滚轮缩放；<b>Ctrl + 滚轮调笔刷大小</b>。<br />
-          B 绘制、E 擦除、I 吸管、M 选区、Shift 临时柔化、F 适配。Ctrl+Z 撤销、Ctrl+Y 重做。可拖入底图或 .pudiflow 工程。
+          左键拖动绘制流向（渐进叠加，不覆盖旧笔触）；右键拖动擦除；中键 /
+          空格拖动平移，滚轮缩放；<b>Ctrl + 滚轮调笔刷大小</b>。<br />
+          B 绘制、E 擦除、I 吸管、M 选区、Shift 临时柔化、F 适配。Ctrl+Z
+          撤销、Ctrl+Y 重做。可拖入底图或 .pudiflow 工程。
         </div>
       </div>
 
@@ -3226,7 +3880,14 @@
         <div class="panel-head">
           <span class="panel-title">绘制参数</span>
           <span class="dim-label fm-head-note">R = X 方向 / G = Y 方向</span>
-          <button class="btn tiny" id="fm-reset-draw" type="button" title="把本栏的笔刷、显示、四方连续与导出选项恢复为初始值（画布分辨率和文件名保持不变）">恢复默认</button>
+          <button
+            class="btn tiny"
+            id="fm-reset-draw"
+            type="button"
+            title="把本栏的笔刷、显示、四方连续与导出选项恢复为初始值（画布分辨率和文件名保持不变）"
+          >
+            恢复默认
+          </button>
         </div>
         <div class="fm-scroll">
           <div class="fm-group">
@@ -3234,34 +3895,114 @@
             <div class="form-grid">
               <label>笔刷大小</label>
               <div class="dual-row">
-                <input type="range" id="fm-radius" min="5" max="200" step="1" value="200" />
-                <input type="number" id="fm-radius-num" min="5" max="200" step="1" value="200" />
+                <input
+                  type="range"
+                  id="fm-radius"
+                  min="5"
+                  max="200"
+                  step="1"
+                  value="200"
+                />
+                <input
+                  type="number"
+                  id="fm-radius-num"
+                  min="5"
+                  max="200"
+                  step="1"
+                  value="200"
+                />
               </div>
               <label>流动强度</label>
               <div class="dual-row">
-                <input type="range" id="fm-strength" min="1" max="100" step="1" value="5" />
-                <input type="number" id="fm-strength-num" min="1" max="100" step="1" value="5" />
+                <input
+                  type="range"
+                  id="fm-strength"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="5"
+                />
+                <input
+                  type="number"
+                  id="fm-strength-num"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="5"
+                />
               </div>
               <label>速度感应</label>
               <div class="dual-row">
-                <input type="range" id="fm-pressure" min="0" max="100" step="1" value="70" />
-                <input type="number" id="fm-pressure-num" min="0" max="100" step="1" value="70" />
+                <input
+                  type="range"
+                  id="fm-pressure"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="70"
+                />
+                <input
+                  type="number"
+                  id="fm-pressure-num"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="70"
+                />
               </div>
-              <label title="按住 Shift 或切到「柔化」工具时生效">柔化强度</label>
+              <label title="按住 Shift 或切到「柔化」工具时生效"
+                >柔化强度</label
+              >
               <div class="dual-row">
-                <input type="range" id="fm-blur" min="1" max="100" step="1" value="20" />
-                <input type="number" id="fm-blur-num" min="1" max="100" step="1" value="20" />
+                <input
+                  type="range"
+                  id="fm-blur"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="20"
+                />
+                <input
+                  type="number"
+                  id="fm-blur-num"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="20"
+                />
               </div>
               <label for="fm-direction">流向</label>
               <select id="fm-direction">
-                <option value="stroke">跟随笔触</option><option value="fixed">固定角度</option>
+                <option value="stroke">跟随笔触</option>
+                <option value="fixed">固定角度</option>
               </select>
               <label for="fm-angle">角度（°）</label>
-              <input type="number" id="fm-angle" min="0" max="359" step="1" value="0" title="0° 向右，90° 向下" />
+              <input
+                type="number"
+                id="fm-angle"
+                min="0"
+                max="359"
+                step="1"
+                value="0"
+                title="0° 向右，90° 向下"
+              />
               <label for="fm-snap">角度吸附</label>
-              <select id="fm-snap"><option value="0">关闭</option><option value="15">15°</option><option value="45">45°</option><option value="90">90°</option></select>
+              <select id="fm-snap">
+                <option value="0">关闭</option>
+                <option value="15">15°</option>
+                <option value="45">45°</option>
+                <option value="90">90°</option>
+              </select>
               <label for="fm-magnitude">流速（%）</label>
-              <input type="number" id="fm-magnitude" min="0" max="100" step="1" value="100" title="控制向量长度；流动强度控制笔刷混合量" />
+              <input
+                type="number"
+                id="fm-magnitude"
+                min="0"
+                max="100"
+                step="1"
+                value="100"
+                title="控制向量长度；流动强度控制笔刷混合量"
+              />
             </div>
           </div>
 
@@ -3283,14 +4024,40 @@
               </select>
               <label>叠加透明度</label>
               <div class="dual-row">
-                <input type="range" id="fm-opacity" min="0" max="100" step="1" value="65" />
-                <input type="number" id="fm-opacity-num" min="0" max="100" step="1" value="65" />
+                <input
+                  type="range"
+                  id="fm-opacity"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="65"
+                />
+                <input
+                  type="number"
+                  id="fm-opacity-num"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="65"
+                />
               </div>
             </div>
             <div class="fm-checks">
-              <label class="chk"><input type="checkbox" id="fm-seamless" checked /><span>四方连续绘制与柔化</span></label>
-              <label class="chk"><input type="checkbox" id="fm-draw-tiles" /><span>3 × 3 平铺绘制</span></label>
-              <label class="chk"><input type="checkbox" id="fm-grid" /><span>显示辅助网格</span></label>
+              <label class="chk"
+                ><input type="checkbox" id="fm-seamless" checked /><span
+                  >四方连续绘制与柔化</span
+                ></label
+              >
+              <label class="chk"
+                ><input type="checkbox" id="fm-draw-tiles" /><span
+                  >3 × 3 平铺绘制</span
+                ></label
+              >
+              <label class="chk"
+                ><input type="checkbox" id="fm-grid" /><span
+                  >显示辅助网格</span
+                ></label
+              >
             </div>
             <div class="help-label" id="fm-seam-info" hidden></div>
           </div>
@@ -3300,11 +4067,27 @@
             <div class="form-grid">
               <label title="按像素半径对整幅流向图做盒式模糊">羽化半径</label>
               <div class="dual-row">
-                <input type="range" id="fm-feather" min="1" max="100" step="1" value="8" />
-                <input type="number" id="fm-feather-num" min="1" max="100" step="1" value="8" />
+                <input
+                  type="range"
+                  id="fm-feather"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="8"
+                />
+                <input
+                  type="number"
+                  id="fm-feather-num"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="8"
+                />
               </div>
             </div>
-            <button class="btn small" id="fm-feather-apply" type="button">对整幅流向图羽化</button>
+            <button class="btn small" id="fm-feather-apply" type="button">
+              对整幅流向图羽化
+            </button>
             <div class="help-label">
               对整幅绘制结果做可分离盒式模糊，柔化笔触边缘；半径越大越糊，可多次叠加，支持撤销。
             </div>
@@ -3312,29 +4095,74 @@
 
           <div class="fm-group">
             <div class="fm-group-title">局部编辑</div>
-            <label class="dual-row"><span>选区形状</span>
-              <select id="fm-selection-shape"><option value="rect">矩形</option><option value="lasso">套索</option></select>
+            <label class="dual-row"
+              ><span>选区形状</span>
+              <select id="fm-selection-shape">
+                <option value="rect">矩形</option>
+                <option value="lasso">套索</option>
+              </select>
             </label>
             <div class="ctrl-row wrap" id="fm-selection-actions">
-              <button class="btn small" data-action="fill" type="button" title="按固定角度和流速填充">填充</button>
-              <button class="btn small" data-action="erase" type="button">擦除</button>
-              <button class="btn small" data-action="blur" type="button" title="使用整图羽化半径">柔化</button>
-              <button class="btn small" data-action="invert" type="button">反转流向</button>
-              <button class="btn small" data-action="mirror-x" type="button">水平镜像</button>
-              <button class="btn small" data-action="mirror-y" type="button">垂直镜像</button>
-              <button class="btn small" data-action="copy" type="button">复制</button>
-              <button class="btn small" data-action="paste" type="button" title="粘贴到选区左上角，未选区时从画布左上角粘贴">粘贴</button>
-              <button class="btn small" data-action="clear" type="button">取消选区</button>
+              <button
+                class="btn small"
+                data-action="fill"
+                type="button"
+                title="按固定角度和流速填充"
+              >
+                填充
+              </button>
+              <button class="btn small" data-action="erase" type="button">
+                擦除
+              </button>
+              <button
+                class="btn small"
+                data-action="blur"
+                type="button"
+                title="使用整图羽化半径"
+              >
+                柔化
+              </button>
+              <button class="btn small" data-action="invert" type="button">
+                反转流向
+              </button>
+              <button class="btn small" data-action="mirror-x" type="button">
+                水平镜像
+              </button>
+              <button class="btn small" data-action="mirror-y" type="button">
+                垂直镜像
+              </button>
+              <button class="btn small" data-action="copy" type="button">
+                复制
+              </button>
+              <button
+                class="btn small"
+                data-action="paste"
+                type="button"
+                title="粘贴到选区左上角，未选区时从画布左上角粘贴"
+              >
+                粘贴
+              </button>
+              <button class="btn small" data-action="clear" type="button">
+                取消选区
+              </button>
             </div>
           </div>
 
           <div class="fm-group">
             <div class="fm-group-title">文件</div>
             <div class="ctrl-row wrap">
-              <button class="btn small" id="fm-import" type="button">导入流向图…</button>
-              <button class="btn small" id="fm-base" type="button">导入底图…</button>
-              <button class="btn small" id="fm-project-open" type="button">打开工程…</button>
-              <button class="btn small" id="fm-project-save" type="button">保存工程…</button>
+              <button class="btn small" id="fm-import" type="button">
+                导入流向图…
+              </button>
+              <button class="btn small" id="fm-base" type="button">
+                导入底图…
+              </button>
+              <button class="btn small" id="fm-project-open" type="button">
+                打开工程…
+              </button>
+              <button class="btn small" id="fm-project-save" type="button">
+                保存工程…
+              </button>
             </div>
             <div class="form-grid">
               <label>导出格式</label>
@@ -3360,11 +4188,21 @@
               <input type="text" id="fm-name" placeholder="留空则为 flowmap" />
             </div>
             <div class="fm-checks">
-              <label class="chk"><input type="checkbox" id="fm-inv-r" /><span>导出时翻转 R 通道</span></label>
-              <label class="chk"><input type="checkbox" id="fm-inv-g" /><span>导出时翻转 G 通道</span></label>
+              <label class="chk"
+                ><input type="checkbox" id="fm-inv-r" /><span
+                  >导出时翻转 R 通道</span
+                ></label
+              >
+              <label class="chk"
+                ><input type="checkbox" id="fm-inv-g" /><span
+                  >导出时翻转 G 通道</span
+                ></label
+              >
             </div>
             <p class="help-label" id="fm-export-note" hidden></p>
-            <button class="btn primary" id="fm-export" type="button">导出流向图</button>
+            <button class="btn primary" id="fm-export" type="button">
+              导出流向图
+            </button>
           </div>
         </div>
         <div class="status" id="fm-status"></div>
@@ -3374,31 +4212,84 @@
         <div class="panel-head">
           <span class="panel-title">实时流动预览</span>
           <span class="dim-label fm-head-note" id="fm-fps">WebGL</span>
-          <button class="btn tiny" id="fm-reset-preview" type="button" title="把本栏的流动速度、流动距离、底图缩放、平铺、UV 动画、预览内容与通道约定恢复为初始值（动画播放状态保持不变）">恢复默认</button>
+          <button
+            class="btn tiny"
+            id="fm-reset-preview"
+            type="button"
+            title="把本栏的流动速度、流动距离、底图缩放、平铺、UV 动画、预览内容与通道约定恢复为初始值（动画播放状态保持不变）"
+          >
+            恢复默认
+          </button>
         </div>
         <div class="canvas-wrap fm-preview-wrap" id="fm-preview-wrap">
           <canvas id="fm-preview"></canvas>
         </div>
         <div class="ctrl-row wrap">
-          <button class="btn small on" id="fm-play" type="button">暂停动画</button>
+          <button class="btn small on" id="fm-play" type="button">
+            暂停动画
+          </button>
           <span class="spacer"></span>
-          <button class="btn small" id="fm-reset-time" type="button">重置时间</button>
+          <button class="btn small" id="fm-reset-time" type="button">
+            重置时间
+          </button>
         </div>
         <div class="form-grid">
           <label>流动速度</label>
           <div class="dual-row">
-            <input type="range" id="fm-speed" min="1" max="200" step="1" value="50" />
-            <input type="number" id="fm-speed-num" min="1" max="200" step="1" value="50" />
+            <input
+              type="range"
+              id="fm-speed"
+              min="1"
+              max="200"
+              step="1"
+              value="50"
+            />
+            <input
+              type="number"
+              id="fm-speed-num"
+              min="1"
+              max="200"
+              step="1"
+              value="50"
+            />
           </div>
           <label>流动距离</label>
           <div class="dual-row">
-            <input type="range" id="fm-dist" min="1" max="100" step="1" value="30" />
-            <input type="number" id="fm-dist-num" min="1" max="100" step="1" value="30" />
+            <input
+              type="range"
+              id="fm-dist"
+              min="1"
+              max="100"
+              step="1"
+              value="30"
+            />
+            <input
+              type="number"
+              id="fm-dist-num"
+              min="1"
+              max="100"
+              step="1"
+              value="30"
+            />
           </div>
           <label>底图缩放</label>
           <div class="dual-row">
-            <input type="range" id="fm-scale" min="100" max="200" step="1" value="200" />
-            <input type="number" id="fm-scale-num" min="100" max="200" step="1" value="200" />
+            <input
+              type="range"
+              id="fm-scale"
+              min="100"
+              max="200"
+              step="1"
+              value="200"
+            />
+            <input
+              type="number"
+              id="fm-scale-num"
+              min="100"
+              max="200"
+              step="1"
+              value="200"
+            />
           </div>
           <label>平铺次数</label>
           <select id="fm-tiles">
@@ -3416,11 +4307,33 @@
           </select>
           <label>UV 动画速度</label>
           <div class="dual-row">
-            <input type="range" id="fm-uv-speed" min="0" max="200" step="1" value="0" title="0 表示关闭 UV 动画；100 约等于每秒滚动一整张贴图" />
-            <input type="number" id="fm-uv-speed-num" min="0" max="200" step="1" value="0" />
+            <input
+              type="range"
+              id="fm-uv-speed"
+              min="0"
+              max="200"
+              step="1"
+              value="0"
+              title="0 表示关闭 UV 动画；100 约等于每秒滚动一整张贴图"
+            />
+            <input
+              type="number"
+              id="fm-uv-speed-num"
+              min="0"
+              max="200"
+              step="1"
+              value="0"
+            />
           </div>
           <label>UV 动画反向</label>
-          <button class="btn small" id="fm-uv-reverse" type="button" title="把 UV 滚动方向翻到相反方向（默认已是反向）">反方向</button>
+          <button
+            class="btn small"
+            id="fm-uv-reverse"
+            type="button"
+            title="把 UV 滚动方向翻到相反方向（默认已是反向）"
+          >
+            反方向
+          </button>
           <label>预览内容</label>
           <select id="fm-preview-mode">
             <option value="flow" selected>流动效果（双相位混合）</option>
@@ -3429,11 +4342,22 @@
           </select>
         </div>
         <div class="fm-checks">
-          <label class="chk"><input type="checkbox" id="fm-directx" /><span>DirectX 约定（预览时 G 取反）</span></label>
-          <label class="chk"><input type="checkbox" id="fm-tile" /><span>预览重复模式（含平铺边界框）</span></label>
+          <label class="chk"
+            ><input type="checkbox" id="fm-directx" /><span
+              >DirectX 约定（预览时 G 取反）</span
+            ></label
+          >
+          <label class="chk"
+            ><input type="checkbox" id="fm-tile" /><span
+              >预览重复模式（含平铺边界框）</span
+            ></label
+          >
         </div>
         <div class="help-label">
-          中性色 (128, 128, 0) 表示无流动；双相位错开 0.5 采样底图并混合，可直观看到材质沿笔触方向流动。UV 动画让底图自身随时间滚动（速度 0 关闭），适合做水面、烟雾等循环纹理。底图默认使用随附的水面焦散贴图。
+          中性色 (128, 128, 0) 表示无流动；双相位错开 0.5
+          采样底图并混合，可直观看到材质沿笔触方向流动。UV
+          动画让底图自身随时间滚动（速度 0
+          关闭），适合做水面、烟雾等循环纹理。底图默认使用随附的水面焦散贴图。
         </div>
       </div>
     </div>
@@ -3441,81 +4365,239 @@
     <!-- 模型预览 -->
     <div class="page hidden" id="page-model">
       <div class="panel mv-main">
-        <div class="panel-head mv-head" role="group" aria-label="模型文件与 UV 工具">
+        <div
+          class="panel-head mv-head"
+          role="group"
+          aria-label="模型文件与 UV 工具"
+        >
           <select id="mv-renderer" aria-label="预览模式" title="选择预览模式">
             <option value="auto">流畅优先</option>
             <option value="webgl">WebGL 材质检查</option>
           </select>
-          <button class="btn small" id="mv-open" type="button">打开模型…</button>
-          <button class="btn small" id="mv-clear" type="button" disabled>清除模型</button>
-          <button class="btn small" id="mv-reset" type="button">重置视角</button>
+          <button class="btn small" id="mv-open" type="button">
+            打开模型…
+          </button>
+          <button class="btn small" id="mv-clear" type="button" disabled>
+            清除模型
+          </button>
+          <button class="btn small" id="mv-reset" type="button">
+            重置视角
+          </button>
           <button class="btn small" id="mv-shot" type="button">导出截图</button>
-          <div class="mv-head-uv" role="group" aria-label="UV 与贴图" id="mv-uv-bar" hidden>
-            <button class="btn small" id="mv-uv-wire" type="button">显示 UV</button>
-            <button class="btn small" id="mv-uv-view" type="button">UV 视图</button>
+          <div
+            class="mv-head-uv"
+            role="group"
+            aria-label="UV 与贴图"
+            id="mv-uv-bar"
+            hidden
+          >
+            <button class="btn small" id="mv-uv-wire" type="button">
+              显示 UV
+            </button>
+            <button class="btn small" id="mv-uv-view" type="button">
+              UV 视图
+            </button>
             <select id="mv-uv-set" aria-label="UV 通道"></select>
-            <button class="btn small" id="mv-texture" type="button">导入贴图…</button>
-            <button class="btn small" id="mv-texture-clear" type="button" disabled>清除贴图</button>
-            <button class="btn small" id="mv-texture-alpha" type="button" disabled>半透明</button>
+            <button class="btn small" id="mv-texture" type="button">
+              导入贴图…
+            </button>
+            <button
+              class="btn small"
+              id="mv-texture-clear"
+              type="button"
+              disabled
+            >
+              清除贴图
+            </button>
+            <button
+              class="btn small"
+              id="mv-texture-alpha"
+              type="button"
+              disabled
+            >
+              半透明
+            </button>
           </div>
         </div>
         <div class="canvas-wrap mv-stage" id="mv-stage">
           <canvas id="mv-canvas" hidden></canvas>
-          <canvas id="mv-fast-canvas" aria-label="模型视口" tabindex="0" hidden></canvas>
-          <div class="mv-hint" id="mv-hint">把 3D 模型拖到这里，或点「打开模型…」</div>
-          <section class="mv-uv-panel" id="mv-uv-panel" aria-label="UV 展开图" hidden>
+          <canvas
+            id="mv-fast-canvas"
+            aria-label="模型视口"
+            tabindex="0"
+            hidden
+          ></canvas>
+          <div class="mv-hint" id="mv-hint">
+            把 3D 模型拖到这里，或点「打开模型…」
+          </div>
+          <section
+            class="mv-uv-panel"
+            id="mv-uv-panel"
+            aria-label="UV 展开图"
+            hidden
+          >
             <div class="panel-head">
               <span class="panel-title" id="mv-uv-name">UV</span>
-              <button class="btn small" id="mv-uv-close" type="button" aria-label="关闭 UV 视图">关闭</button>
+              <button
+                class="btn small"
+                id="mv-uv-close"
+                type="button"
+                aria-label="关闭 UV 视图"
+              >
+                关闭
+              </button>
             </div>
-            <div class="ctrl-row mv-uv-elements" role="group" aria-label="UV 选择方式">
-              <button class="btn small" id="mv-uv-vertex" type="button">点</button>
-              <button class="btn small" id="mv-uv-edge" type="button">线</button>
-              <button class="btn small" id="mv-uv-face" type="button">面</button>
-              <button class="btn small" id="mv-uv-island" type="button">元素</button>
+            <div
+              class="ctrl-row mv-uv-elements"
+              role="group"
+              aria-label="UV 选择方式"
+            >
+              <button class="btn small" id="mv-uv-vertex" type="button">
+                点
+              </button>
+              <button class="btn small" id="mv-uv-edge" type="button">
+                线
+              </button>
+              <button class="btn small" id="mv-uv-face" type="button">
+                面
+              </button>
+              <button class="btn small" id="mv-uv-island" type="button">
+                元素
+              </button>
             </div>
             <canvas id="mv-uv-canvas" width="260" height="260"></canvas>
             <div class="mv-uv-info" id="mv-uv-info"></div>
-            <button class="btn small mv-uv-export" id="mv-uv-export" type="button">导出 UV…</button>
-            <div class="mv-uv-grip" id="mv-uv-grip" title="拖动等比缩放 UV 视图，双击恢复默认"></div>
+            <button
+              class="btn small mv-uv-export"
+              id="mv-uv-export"
+              type="button"
+            >
+              导出 UV…
+            </button>
+            <div
+              class="mv-uv-grip"
+              id="mv-uv-grip"
+              title="拖动等比缩放 UV 视图，双击恢复默认"
+            ></div>
           </section>
           <div class="mv-viewport-tools" id="mv-viewport-tools">
-            <div class="mv-floating-bar mv-animation-bar" id="mv-anim-bar" role="group" aria-label="动画控制" hidden>
+            <div
+              class="mv-floating-bar mv-animation-bar"
+              id="mv-anim-bar"
+              role="group"
+              aria-label="动画控制"
+              hidden
+            >
               <select id="mv-take" aria-label="动画片段" hidden></select>
               <span class="mv-tool-divider" aria-hidden="true"></span>
-              <button class="btn small" id="mv-first" type="button">首帧</button>
-              <button class="btn small" id="mv-prev" type="button">上一帧</button>
+              <button class="btn small" id="mv-first" type="button">
+                首帧
+              </button>
+              <button class="btn small" id="mv-prev" type="button">
+                上一帧
+              </button>
               <button class="btn small" id="mv-play" type="button">播放</button>
-              <button class="btn small" id="mv-next" type="button">下一帧</button>
+              <button class="btn small" id="mv-next" type="button">
+                下一帧
+              </button>
               <span class="mv-tool-divider" aria-hidden="true"></span>
-              <input id="mv-timeline" type="range" min="0" max="1" step="1" value="0" aria-label="动画时间轴">
+              <input
+                id="mv-timeline"
+                type="range"
+                min="0"
+                max="1"
+                step="1"
+                value="0"
+                aria-label="动画时间轴"
+              />
               <span class="dim-label" id="mv-time"></span>
-              <button class="btn small" id="mv-unit" type="button" aria-label="切换帧 / 秒显示">帧</button>
+              <button
+                class="btn small"
+                id="mv-unit"
+                type="button"
+                aria-label="切换帧 / 秒显示"
+              >
+                帧
+              </button>
             </div>
-            <div class="mv-floating-bar" id="mv-fast-bar" role="group" aria-label="模型显示" hidden>
+            <div
+              class="mv-floating-bar"
+              id="mv-fast-bar"
+              role="group"
+              aria-label="模型显示"
+              hidden
+            >
               <select id="mv-fast-view" aria-label="标准视角">
-                <option value="iso">立体</option><option value="front">前</option><option value="back">后</option>
-                <option value="left">左</option><option value="right">右</option><option value="top">顶</option>
+                <option value="iso">立体</option>
+                <option value="front">前</option>
+                <option value="back">后</option>
+                <option value="left">左</option>
+                <option value="right">右</option>
+                <option value="top">顶</option>
               </select>
-              <button class="btn small" id="mv-solid" type="button">实体</button>
-              <button class="btn small" id="mv-fast-wire" type="button">线框</button>
+              <button class="btn small" id="mv-solid" type="button">
+                实体
+              </button>
+              <button class="btn small" id="mv-fast-wire" type="button">
+                线框
+              </button>
               <button class="btn small" id="mv-both" type="button">叠加</button>
               <span class="mv-tool-divider" aria-hidden="true"></span>
-              <button class="btn small" id="mv-projection" type="button" title="切换透视 / 正交视图">透视视图</button>
-              <button class="btn small" id="mv-fast-grid" type="button">网格</button>
-              <button class="btn small" id="mv-origin" type="button">原点</button>
-              <button class="btn small" id="mv-fast-rotate" type="button">自动旋转</button>
+              <button
+                class="btn small"
+                id="mv-projection"
+                type="button"
+                title="切换透视 / 正交视图"
+              >
+                透视视图
+              </button>
+              <button class="btn small" id="mv-fast-grid" type="button">
+                网格
+              </button>
+              <button class="btn small" id="mv-origin" type="button">
+                原点
+              </button>
+              <button class="btn small" id="mv-fast-rotate" type="button">
+                自动旋转
+              </button>
               <span class="mv-tool-divider" aria-hidden="true"></span>
-              <button class="btn small" id="mv-flat" type="button">平面着色</button>
-              <button class="btn small" id="mv-smooth" type="button">模型光滑组</button>
-              <button class="btn small" id="mv-vertices" type="button">顶点编号</button>
-              <button class="btn small" id="mv-normals" type="button">顶点法线</button>
+              <button class="btn small" id="mv-flat" type="button">
+                平面着色
+              </button>
+              <button class="btn small" id="mv-smooth" type="button">
+                模型光滑组
+              </button>
+              <button class="btn small" id="mv-vertices" type="button">
+                顶点编号
+              </button>
+              <button class="btn small" id="mv-normals" type="button">
+                顶点法线
+              </button>
             </div>
-            <div class="mv-floating-bar mv-animation-bar" id="mv-webgl-anim-bar" role="group" aria-label="动画控制" hidden>
-              <select id="mv-clip" title="选择动画" aria-label="选择动画" disabled></select>
-              <button class="btn small" id="mv-anim" type="button" disabled>播放动画</button>
+            <div
+              class="mv-floating-bar mv-animation-bar"
+              id="mv-webgl-anim-bar"
+              role="group"
+              aria-label="动画控制"
+              hidden
+            >
+              <select
+                id="mv-clip"
+                title="选择动画"
+                aria-label="选择动画"
+                disabled
+              ></select>
+              <button class="btn small" id="mv-anim" type="button" disabled>
+                播放动画
+              </button>
             </div>
-            <div class="mv-floating-bar mv-webgl-bar" id="mv-webgl-bar" role="group" aria-label="材质检查" hidden>
+            <div
+              class="mv-floating-bar mv-webgl-bar"
+              id="mv-webgl-bar"
+              role="group"
+              aria-label="材质检查"
+              hidden
+            >
               <label class="dim-label">检查通道</label>
               <select id="mv-channel" title="切换材质检查视图"></select>
               <label class="dim-label">背景</label>
@@ -3526,18 +4608,36 @@
                 <option value="checker">棋盘格</option>
               </select>
               <label class="dim-label" for="mv-quality">画质</label>
-              <select id="mv-quality" title="降低渲染分辨率可改善大模型的交互性能">
-                <option value="performance">流畅</option><option value="balanced" selected>均衡</option><option value="high">高清</option>
+              <select
+                id="mv-quality"
+                title="降低渲染分辨率可改善大模型的交互性能"
+              >
+                <option value="performance">流畅</option>
+                <option value="balanced" selected>均衡</option>
+                <option value="high">高清</option>
               </select>
               <label class="dim-label" for="mv-view">视角</label>
               <select id="mv-view" title="切换标准视角">
-                <option value="iso">立体</option><option value="front">前</option><option value="back">后</option><option value="left">左</option><option value="right">右</option><option value="top">顶</option>
+                <option value="iso">立体</option>
+                <option value="front">前</option>
+                <option value="back">后</option>
+                <option value="left">左</option>
+                <option value="right">右</option>
+                <option value="top">顶</option>
               </select>
-              <button class="btn small" id="mv-axes" type="button">坐标轴</button>
-              <button class="btn small" id="mv-bounds" type="button">包围盒</button>
+              <button class="btn small" id="mv-axes" type="button">
+                坐标轴
+              </button>
+              <button class="btn small" id="mv-bounds" type="button">
+                包围盒
+              </button>
               <button class="btn small" id="mv-wire" type="button">线框</button>
-              <button class="btn small on" id="mv-grid" type="button">网格</button>
-              <button class="btn small" id="mv-rotate" type="button">自动旋转</button>
+              <button class="btn small on" id="mv-grid" type="button">
+                网格
+              </button>
+              <button class="btn small" id="mv-rotate" type="button">
+                自动旋转
+              </button>
             </div>
           </div>
         </div>
@@ -3562,10 +4662,22 @@
         <div class="mv-side-footer">
           <div class="status" id="mv-uv-status" aria-live="polite"></div>
           <div class="status" id="mv-status" aria-live="polite"></div>
-          <button class="btn small mv-help-button" id="mv-help-open" type="button" aria-haspopup="dialog" aria-controls="mv-help">说明</button>
+          <button
+            class="btn small mv-help-button"
+            id="mv-help-open"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="mv-help"
+          >
+            说明
+          </button>
         </div>
       </div>
-      <dialog class="mv-help mv-help-guide" id="mv-help" aria-labelledby="mv-help-title">
+      <dialog
+        class="mv-help mv-help-guide"
+        id="mv-help"
+        aria-labelledby="mv-help-title"
+      >
         <header class="mv-help-header">
           <h2 id="mv-help-title">模型预览说明</h2>
         </header>
@@ -3573,30 +4685,54 @@
           <h3>支持的格式</h3>
           <p id="mv-help-formats"></p>
           <h3>打开模型与外部资源</h3>
-          <p>可将模型拖入预览区，或点「打开模型…」。将 .bin 和 .mtl 放在模型同目录，或与模型一同拖入。使用「WebGL 材质检查」可查看原始贴图和 PBR 通道。贴图可放在模型同目录，或与模型一同拖入。</p>
+          <p>
+            可将模型拖入预览区，或点「打开模型…」。将 .bin 和 .mtl
+            放在模型同目录，或与模型一同拖入。使用「WebGL
+            材质检查」可查看原始贴图和 PBR
+            通道。贴图可放在模型同目录，或与模型一同拖入。
+          </p>
           <h3>流畅优先</h3>
-          <p>常见网格使用布丁看图的渲染方式。大模型在交互时降低分辨率，超过显示面数上限时抽样。其他格式或解析失败的模型会尝试用 WebGL 材质检查模式打开。</p>
+          <p>
+            常见网格使用布丁看图的渲染方式。大模型在交互时降低分辨率，超过显示面数上限时抽样。其他格式或解析失败的模型会尝试用
+            WebGL 材质检查模式打开。
+          </p>
           <h3>视口操作</h3>
-          <p>左键拖动旋转，右键拖动平移，滚轮缩放。流畅预览支持拖入图片作为贴图。点「UV 视图」查看展开图，单击选择、Shift + 左键拖动框选、滚轮缩放。动画可用时间轴和逐帧按钮检查。</p>
+          <p>
+            左键拖动旋转，右键拖动平移，滚轮缩放。流畅预览支持拖入图片作为贴图。点「UV
+            视图」查看展开图，单击选择、Shift +
+            左键拖动框选、滚轮缩放。动画可用时间轴和逐帧按钮检查。
+          </p>
           <form method="dialog">
             <button class="btn small" type="submit" autofocus>关闭</button>
           </form>
         </div>
       </dialog>
-      <dialog class="mv-help" id="mv-uv-export-dialog" aria-labelledby="mv-uv-export-title">
+      <dialog
+        class="mv-help"
+        id="mv-uv-export-dialog"
+        aria-labelledby="mv-uv-export-title"
+      >
         <h2 id="mv-uv-export-title">导出 UV</h2>
         <form method="dialog" class="mv-uv-export-form">
           <label for="mv-uv-export-format">格式</label>
-          <select id="mv-uv-export-format"><option value="png">PNG</option><option value="tga">TGA</option></select>
+          <select id="mv-uv-export-format">
+            <option value="png">PNG</option>
+            <option value="tga">TGA</option>
+          </select>
           <label for="mv-uv-export-size">尺寸</label>
           <select id="mv-uv-export-size">
-            <option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option>
+            <option value="512">512 × 512</option>
+            <option value="1024" selected>1024 × 1024</option>
+            <option value="2048">2048 × 2048</option>
           </select>
           <label for="mv-uv-export-channel">UV 通道</label>
           <select id="mv-uv-export-channel"></select>
           <label for="mv-uv-export-edges">线框</label>
           <select id="mv-uv-export-edges">
-            <option value="all">全部</option><option value="seams">接缝边</option><option value="visible">可见边</option><option value="solid">实体</option>
+            <option value="all">全部</option>
+            <option value="seams">接缝边</option>
+            <option value="visible">可见边</option>
+            <option value="solid">实体</option>
           </select>
           <div class="mv-uv-export-actions">
             <button class="btn small" type="submit" value="cancel">取消</button>

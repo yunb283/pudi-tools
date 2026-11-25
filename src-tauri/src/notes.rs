@@ -209,6 +209,13 @@ fn list_library(root: PathBuf) -> Result<Library, String> {
                 continue;
             };
             let relative = relative.replace('\\', "/");
+            if relative
+                .split('/')
+                .next()
+                .is_some_and(|name| name.eq_ignore_ascii_case("attachments"))
+            {
+                continue;
+            }
             if relative_path(&relative).is_err() {
                 continue;
             }
@@ -717,17 +724,27 @@ fn rename_folder(root: &Path, relative: &str, name: &str) -> Result<(), String> 
     }
     let target = source.parent().ok_or("无效的文件夹路径")?.join(name);
     ensure_inside(root, &target)?;
-    if source == target { return Ok(()); }
-    if target.exists() { return Err("同名文件或文件夹已存在".into()); }
+    if source == target {
+        return Ok(());
+    }
+    if target.exists() {
+        return Err("同名文件或文件夹已存在".into());
+    }
     fs::rename(source, target).map_err(|e| format!("重命名文件夹失败：{e}"))
 }
 
 #[tauri::command]
-pub async fn notes_rename_folder(root: String, relative: String, name: String) -> Result<(), String> {
+pub async fn notes_rename_folder(
+    root: String,
+    relative: String,
+    name: String,
+) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
         let _lock = IO_LOCK.lock().map_err(|e| e.to_string())?;
         rename_folder(&canonical_root(&root)?, &relative, &name)
-    }).await.map_err(|e| e.to_string())?
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -735,12 +752,62 @@ pub async fn notes_delete_folder(root: String, relative: String) -> Result<(), S
     tauri::async_runtime::spawn_blocking(move || {
         let _lock = IO_LOCK.lock().map_err(|e| e.to_string())?;
         recycle_file(&checked_folder(&canonical_root(&root)?, &relative)?)
-    }).await.map_err(|e| e.to_string())?
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn renames_folder_tree_without_overwriting_and_rejects_invalid_paths() {
+        let dir = TestDir::new();
+        fs::create_dir_all(dir.0.join("工作/子目录")).unwrap();
+        fs::write(dir.0.join("工作/子目录/笔记.md"), "![图](../image.png)").unwrap();
+        fs::write(dir.0.join("工作/image.png"), b"test image").unwrap();
+        fs::create_dir(dir.0.join("已有目录")).unwrap();
+        assert!(rename_folder(&dir.0, "工作", "已有目录").is_err());
+        for name in ["../outside", "a/b", "NUL", "", "trailing."] {
+            assert!(rename_folder(&dir.0, "工作", name).is_err());
+        }
+        for path in ["", "../outside", "工作/子目录/笔记.md"] {
+            assert!(checked_folder(&dir.0, path).is_err());
+        }
+        rename_folder(&dir.0, "工作", "项目").unwrap();
+        assert!(!dir.0.join("工作").exists());
+        assert_eq!(
+            fs::read_to_string(dir.0.join("项目/子目录/笔记.md")).unwrap(),
+            "![图](../image.png)"
+        );
+        assert_eq!(
+            fs::read(dir.0.join("项目/image.png")).unwrap(),
+            b"test image"
+        );
+    }
+
+    #[test]
+    fn attachments_remain_accessible_but_are_hidden_from_the_library() {
+        let dir = TestDir::new();
+        fs::create_dir(dir.0.join("attachments")).unwrap();
+        fs::write(dir.0.join("attachments/a.png"), b"image").unwrap();
+        fs::write(dir.0.join("note.md"), "![图](attachments/a.png)").unwrap();
+        let entries = list_library(dir.0.clone()).unwrap().entries;
+        assert_eq!(entries.len(), 1);
+        assert!(image_path(&dir.0, "note.md", "attachments/a.png").is_ok());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "Windows Shell integration: recycles a generated temporary folder and its content"]
+    fn recycle_generated_folder_integration() {
+        let dir = TestDir::new();
+        fs::create_dir_all(dir.0.join("to-recycle/sub")).unwrap();
+        fs::write(dir.0.join("to-recycle/sub/test.md"), "test note").unwrap();
+        let path = checked_folder(&dir.0, "to-recycle").unwrap();
+        recycle_file(&path).unwrap();
+        assert!(!dir.0.join("to-recycle").exists());
+    }
     #[cfg(windows)]
     #[test]
     #[ignore = "Windows Shell integration: moves one generated temporary note to the Recycle Bin"]

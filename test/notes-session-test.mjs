@@ -3,6 +3,160 @@ import test from 'node:test';
 import { createNoteSession } from '../src/js/notes-session.js';
 import { imageMarkup, imageRanges, resizeMarkdownImage } from '../src/js/notes-content.js';
 import { notesMarkdown, previewBlocks, composePreviewBlocks } from '../src/js/notes-markdown.js';
+import { createNoteSelection } from '../src/js/notes-selection.js';
+import { createNotesStorage } from '../src/js/notes-storage.js';
+import {
+  fitNoteImage,
+  zoomNoteImage,
+  panNoteImage,
+  initNoteImageViewer,
+} from '../src/js/notes-image-viewer.js';
+
+test('viewer wheel zooms with or without Ctrl, supports zooming out and resets to fit', () => {
+  const target = (extra = {}) => ({
+    listeners: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    addEventListener(type, callback) {
+      this.listeners[type] = callback;
+    },
+    ...extra,
+  });
+  const stage = target({
+    clientWidth: 1000,
+    clientHeight: 600,
+    getBoundingClientRect: () => ({ left: 20, top: 50 }),
+    hasPointerCapture: () => false,
+  });
+  const image = target({
+    removeAttribute(name) {
+      delete this[name];
+    },
+  });
+  const elements = Object.fromEntries(
+    ['imageFit', 'imageActual', 'imageClose', 'imageDimensions'].map((id) => [id, target()]),
+  );
+  elements.originalImage = image;
+  const viewer = target({
+    querySelector: () => stage,
+    showModal() {
+      this.open = true;
+    },
+  });
+  const previousObserver = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class {
+    observe() {}
+  };
+  try {
+    const controller = initNoteImageViewer({ viewer, $: (id) => elements[id] });
+    controller.open({ src: 'fixture.png', naturalWidth: 4000, naturalHeight: 2000 });
+    const fittedWidth = image.style.width;
+    let prevented = 0,
+      stopped = 0;
+    const wheel = {
+      ctrlKey: false,
+      deltaY: -100,
+      deltaMode: 0,
+      clientX: 520,
+      clientY: 350,
+      preventDefault() {
+        prevented++;
+      },
+      stopPropagation() {
+        stopped++;
+      },
+    };
+    stage.listeners.wheel(wheel);
+    const wheelWidth = parseFloat(image.style.width);
+    assert.ok(wheelWidth > parseFloat(fittedWidth));
+    stage.listeners.wheel({ ...wheel, ctrlKey: true });
+    assert.ok(parseFloat(image.style.width) > wheelWidth);
+    stage.listeners.wheel({ ...wheel, deltaY: 100 });
+    assert.ok(Math.abs(parseFloat(image.style.width) - wheelWidth) < 1e-6);
+    assert.equal(prevented, 3);
+    assert.equal(stopped, 3);
+    elements.imageFit.listeners.click();
+    assert.equal(image.style.width, fittedWidth);
+  } finally {
+    globalThis.ResizeObserver = previousObserver;
+  }
+});
+
+test('large note images fit both dimensions while smaller images keep their original size', () => {
+  const large = fitNoteImage(4000, 2000, 1000, 600);
+  assert.equal(large.scale, 968 / 4000);
+  assert.ok(large.width * large.scale <= 1000 - 32);
+  assert.ok(large.height * large.scale <= 600 - 32);
+  assert.equal(large.x, 16);
+  const small = fitNoteImage(200, 100, 1000, 600);
+  assert.equal(small.scale, 1);
+  assert.deepEqual([small.x, small.y], [400, 250]);
+});
+
+test('image zoom stays anchored under the pointer and panning cannot lose the whole image', () => {
+  const view = fitNoteImage(4000, 2000, 1000, 600);
+  const point = [360, 250];
+  const zoomed = zoomNoteImage(view, view.scale * 2, ...point);
+  assert.equal((point[0] - view.x) / view.scale, (point[0] - zoomed.x) / zoomed.scale);
+  assert.equal((point[1] - view.y) / view.scale, (point[1] - zoomed.y) / zoomed.scale);
+  const moved = panNoteImage(zoomed, 40, -30);
+  assert.equal(moved.x, zoomed.x + 40);
+  assert.equal(moved.y, zoomed.y - 30);
+  const far = panNoteImage(zoomed, 1e9, -1e9);
+  assert.ok(far.x <= far.viewportWidth - 48);
+  assert.ok(far.y + far.height * far.scale >= 48);
+});
+
+test('Ctrl toggles notes, Shift selects a visible range and Ctrl+Shift adds a range', () => {
+  const selection = createNoteSelection(),
+    visible = ['a', 'b', 'c', 'd', 'e'];
+  selection.click('b', visible);
+  assert.deepEqual(selection.click('e', visible, { shift: true }), ['b', 'c', 'd', 'e']);
+  assert.deepEqual(selection.click('c', visible, { ctrl: true }), ['b', 'd', 'e']);
+  assert.deepEqual(selection.click('a', visible, { ctrl: true, shift: true }), [
+    'b',
+    'd',
+    'e',
+    'a',
+    'c',
+  ]);
+  assert.deepEqual(selection.click('a', visible), ['a']);
+  selection.retain(['b']);
+  assert.deepEqual(selection.paths, []);
+});
+
+test('browser folder rename moves nested notes and deletion leaves sibling names intact', async () => {
+  const savedStorage = globalThis.localStorage;
+  const data = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+  };
+  try {
+    const store = createNotesStorage();
+    await store.folder({ relative: '工作' });
+    await store.folder({ relative: '工作/子目录' });
+    await store.folder({ relative: '工作副本' });
+    await store.folder({ relative: 'attachments' });
+    const doc = await store.save({
+      relative: '工作/子目录/note.md',
+      content: 'keep',
+      expected: null,
+    });
+    await store.renameFolder({ relative: '工作', name: '项目' });
+    assert.deepEqual(await store.read({ relative: '项目/子目录/note.md' }), doc);
+    await assert.rejects(store.renameFolder({ relative: '项目', name: '工作副本' }));
+    assert.equal(
+      (await store.library()).entries.some((e) => e.relative === 'attachments'),
+      false,
+    );
+    await store.removeFolder({ relative: '项目' });
+    await assert.rejects(store.read({ relative: '项目/子目录/note.md' }));
+    assert.ok((await store.library()).entries.some((e) => e.relative === '工作副本'));
+  } finally {
+    globalThis.localStorage = savedStorage;
+  }
+});
 
 test('ordinary newlines remain visible in note previews', () => {
   const html = notesMarkdown.parse('# 1\n1\n2\n3\n4\n5');
@@ -50,9 +204,11 @@ test('browser-created paragraphs and duplicated block ids remain editable', () =
 test('preview line breaks do not duplicate the existing source newline', () => {
   for (const source of ['1', '1\n']) {
     const model = previewBlocks(source);
-    const result = composePreviewBlocks(model.blocks, [
-      { key: '0', unchanged: false, markdown: '1\n2\n3\n' },
-    ], model.trailing);
+    const result = composePreviewBlocks(
+      model.blocks,
+      [{ key: '0', unchanged: false, markdown: '1\n2\n3\n' }],
+      model.trailing,
+    );
     assert.equal(result.content, '1\n2\n3\n');
   }
 });

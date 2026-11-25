@@ -41,7 +41,10 @@ html.light #page-notes {
 #page-notes button:hover {
   background: var(--hover);
 }
-#page-notes button:focus-visible,
+#page-notes button:focus,
+#page-notes button:focus-visible {
+  outline: none !important;
+}
 #page-notes input:focus-visible,
 #page-notes textarea:focus-visible,
 #page-notes a:focus-visible {
@@ -144,7 +147,7 @@ html.light #page-notes {
 }
 #page-notes kbd {
   font:
-    10px 'Segoe UI',
+    10px "Segoe UI",
     sans-serif;
   white-space: nowrap;
   color: var(--muted);
@@ -195,7 +198,7 @@ html.light #page-notes {
   height: 12px;
   transition: transform 0.15s;
 }
-#page-notes .folder[aria-expanded='false'] .chevron {
+#page-notes .folder[aria-expanded="false"] .chevron {
   transform: rotate(-90deg);
 }
 #page-notes .folder .folder-icon {
@@ -226,7 +229,7 @@ html.light #page-notes {
   background: var(--tint);
 }
 #page-notes .note.active:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 12px;
@@ -314,9 +317,24 @@ html.light #page-notes {
   height: 13px;
 }
 #page-notes .prototype-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 10px;
   color: var(--muted);
   padding: 0 14px 12px;
+}
+#page-notes #nt-changeLibrary {
+  color: var(--accent);
+  font-size: 10px;
+  white-space: nowrap;
+  padding: 3px 0;
+}
+#page-notes .note.selected {
+  background: var(--tint);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
 #page-notes .workspace {
   display: flex;
@@ -515,7 +533,7 @@ html.light #page-notes {
   outline: none;
   font:
     12px/26px Consolas,
-    'Microsoft YaHei UI',
+    "Microsoft YaHei UI",
     monospace;
   tab-size: 2;
   white-space: pre;
@@ -596,7 +614,7 @@ html.light #page-notes {
   gap: 8px;
   align-items: baseline;
 }
-#page-notes .markdown input[type='checkbox'] {
+#page-notes .markdown input[type="checkbox"] {
   accent-color: var(--fill);
   pointer-events: none;
 }
@@ -658,19 +676,19 @@ html.light #page-notes {
   border-top: 1px solid var(--border);
   margin: 22px 0;
 }
-#page-notes .editor-area[data-mode='edit'] {
+#page-notes .editor-area[data-mode="edit"] {
   grid-template-columns: 1fr;
 }
-#page-notes .editor-area[data-mode='edit'] .preview-pane {
+#page-notes .editor-area[data-mode="edit"] .preview-pane {
   display: none;
 }
-#page-notes .editor-area[data-mode='preview'] {
+#page-notes .editor-area[data-mode="preview"] {
   grid-template-columns: 1fr;
 }
-#page-notes .editor-area[data-mode='preview'] .source-pane {
+#page-notes .editor-area[data-mode="preview"] .source-pane {
   display: none;
 }
-#page-notes .editor-area[data-mode='preview'] .preview-scroll {
+#page-notes .editor-area[data-mode="preview"] .preview-scroll {
   padding-top: 24px;
 }
 #page-notes .statusbar {
@@ -736,11 +754,17 @@ html.light #page-notes {
 
 /* 笔记管理、可调分隔和图片工具 */
 #page-notes .shell {
-  grid-template-columns: minmax(170px, var(--notes-sidebar, 258px)) 8px minmax(0, 1fr);
+  grid-template-columns: minmax(170px, var(--notes-sidebar, 258px)) 8px minmax(
+      0,
+      1fr
+    );
   gap: 0;
 }
-#page-notes .editor-area[data-mode='split'] {
-  grid-template-columns: minmax(0, var(--notes-edit-ratio, 48%)) 7px minmax(0, 1fr);
+#page-notes .editor-area[data-mode="split"] {
+  grid-template-columns: minmax(0, var(--notes-edit-ratio, 48%)) 7px minmax(
+      0,
+      1fr
+    );
 }
 #page-notes .nt-splitter {
   padding: 0;
@@ -753,7 +777,7 @@ html.light #page-notes {
   min-width: 0;
 }
 #page-notes .nt-splitter:after {
-  content: '';
+  content: "";
   position: absolute;
   width: 2px;
   top: 8px;
@@ -765,7 +789,7 @@ html.light #page-notes {
 #page-notes .nt-splitter:focus-visible:after {
   background: var(--accent);
 }
-#page-notes .editor-area:not([data-mode='split']) .nt-edit-splitter {
+#page-notes .editor-area:not([data-mode="split"]) .nt-edit-splitter {
   display: none;
 }
 #page-notes .nt-font-label {
@@ -784,7 +808,7 @@ html.light #page-notes {
   padding: 4px;
   border-radius: 4px;
   font:
-    11px 'Segoe UI',
+    11px "Segoe UI",
     sans-serif;
 }
 #page-notes #nt-editor {
@@ -894,7 +918,8 @@ html.light #page-notes {
   line-height: 20px;
   padding: 0;
   font-size: 17px;
-  opacity: 0.3;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 #page-notes .nt-image-block:hover .nt-image-resize,
 #page-notes .nt-image-resize:focus-visible {
@@ -942,22 +967,43 @@ html.light #page-notes {
   font-size: 12px;
 }
 #page-notes .nt-viewer-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  background: repeating-conic-gradient(#7771 0 25%, transparent 0 50%) 0/20px 20px;
-  padding: 16px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#7771 0 25%, transparent 0 50%) 0/20px
+    20px;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#page-notes .nt-viewer-scroll.is-dragging {
+  cursor: grabbing;
+}
+#page-notes .nt-viewer-actions {
+  display: flex;
+  gap: 6px;
+}
+#page-notes .nt-viewer-hint {
+  color: var(--muted);
+  font-size: 11px;
 }
 #page-notes .nt-viewer-scroll img {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   width: auto;
   height: auto;
   max-width: none;
   max-height: none;
-  margin: auto;
+  margin: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 @media (max-width: 850px) {
-  #page-notes .editor-area[data-mode='split'] {
+  #page-notes .editor-area[data-mode="split"] {
     grid-template-columns: 1fr;
   }
   #page-notes .nt-edit-splitter {
@@ -1008,7 +1054,7 @@ html.light #page-notes {
   border-radius: 5px;
   font:
     12px/1.8 Consolas,
-    'Microsoft YaHei UI',
+    "Microsoft YaHei UI",
     monospace;
   word-break: break-all;
 }
@@ -1092,8 +1138,8 @@ html.light #page-notes {
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
-  #page-notes .editor-area[data-mode='edit'],
-  #page-notes .editor-area[data-mode='preview'] {
+  #page-notes .editor-area[data-mode="edit"],
+  #page-notes .editor-area[data-mode="preview"] {
     grid-template-rows: 1fr;
   }
   #page-notes .status-info .encoding {
@@ -1314,7 +1360,6 @@ html.light #page-notes {
 #page-notes .tree {
   overscroll-behavior: contain;
 }
-#page-notes button:focus-visible,
 #page-notes input:focus-visible,
 #page-notes select:focus-visible {
   outline: 2px solid var(--accent) !important;
@@ -1361,7 +1406,7 @@ html.light #page-notes {
 #page-notes .toast {
   max-width: min(560px, calc(100vw - 32px));
 }
-#page-notes #nt-preview[contenteditable='true'] {
+#page-notes #nt-preview[contenteditable="true"] {
   cursor: text;
   min-height: 100%;
 }
@@ -1372,17 +1417,20 @@ html.light #page-notes {
   display: none !important;
 }
 #page-notes .nt-preview-block:empty:before {
-  content: '\00a0';
+  content: "\00a0";
 }
 #page-notes .markdown .nt-image-block {
   user-select: none;
 }
-#page-notes .markdown input[type='checkbox'] {
+#page-notes .markdown input[type="checkbox"] {
   pointer-events: auto;
   cursor: pointer;
 }
 #page-notes .shell {
-  grid-template-columns: minmax(170px, var(--notes-sidebar, 258px)) 8px minmax(0, 1fr);
+  grid-template-columns: minmax(170px, var(--notes-sidebar, 258px)) 8px minmax(
+      0,
+      1fr
+    );
   gap: 0;
 }
 @media (max-width: 850px) {

@@ -1,4 +1,5 @@
 import { imageMarkup, resizeMarkdownImage } from './notes-content.js';
+import { initNoteImageViewer } from './notes-image-viewer.js';
 
 const parent = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 const nameOf = (path) => path.split('/').at(-1);
@@ -13,6 +14,7 @@ export function initNotesEnhancements(ctx) {
     actionMode = '',
     actionPath = '',
     actionFolder = false,
+    actionPaths = [],
     dragging = null,
     suppressClick = false;
   const node = (tag, attrs = {}, html = '') => {
@@ -33,10 +35,15 @@ export function initNotesEnhancements(ctx) {
   );
   const viewer = node(
     'dialog',
-    { class: 'nt-image-viewer', id: 'nt-imageViewer', 'aria-label': '图片原始尺寸预览' },
-    '<header><span id="nt-imageDimensions">100%</span><button type="button" class="btn" id="nt-imageClose">关闭 · Esc</button></header><div class="nt-viewer-scroll"><img id="nt-originalImage" alt="图片原始尺寸预览"></div>',
+    {
+      class: 'nt-image-viewer',
+      id: 'nt-imageViewer',
+      'aria-label': '图片查看',
+    },
+    '<header><span id="nt-imageDimensions"></span><span class="nt-viewer-hint">滚轮缩放 · 左键拖动</span><div class="nt-viewer-actions"><button type="button" class="btn" id="nt-imageFit">适应窗口</button><button type="button" class="btn" id="nt-imageActual">100%</button><button type="button" class="btn" id="nt-imageClose">关闭 · Esc</button></div></header><div class="nt-viewer-scroll"><img id="nt-originalImage" alt="笔记图片" draggable="false"></div>',
   );
   page.append(menu, dialog, viewer);
+  const imageViewer = initNoteImageViewer({ viewer, $ });
   const pictureInput = node('input', {
     type: 'file',
     accept: 'image/png,image/jpeg,image/gif,image/webp,image/bmp',
@@ -89,10 +96,15 @@ export function initNotesEnhancements(ctx) {
   font.addEventListener('change', () => fontSize(font.value));
   const dropRoot = node(
     'button',
-    { class: 'nt-root-drop', 'data-move-folder': '', title: '把笔记拖到这里移回笔记库根目录' },
+    {
+      class: 'nt-root-drop',
+      'data-move-folder': '',
+      title: '把笔记拖到这里移回笔记库根目录',
+    },
     '笔记库根目录',
   );
   $('tree').before(dropRoot);
+  $('tree').dataset.moveFolder = '';
 
   function hideMenu() {
     menu.hidden = true;
@@ -105,14 +117,20 @@ export function initNotesEnhancements(ctx) {
     event.stopPropagation();
     menuFolder = row.hasAttribute('data-folder');
     menuPath = menuFolder ? row.dataset.folder : row.dataset.note;
+    if (!menuFolder) ctx.selectContextNote(menuPath);
+    const multiple = !menuFolder && state().selectedNotes.length > 1;
     menu.querySelector('[data-action="new-note"]').hidden = !menuFolder;
     menu.querySelector('[data-action="new-folder"]').hidden = !menuFolder;
     menu.querySelector('[data-action="move"]').hidden = menuFolder;
+    menu.querySelector('[data-action="rename"]').hidden = multiple;
+    menu.querySelector('[data-action="reveal"]').hidden = multiple;
     menu.querySelector('[data-action="reveal"]').textContent = menuFolder
-      ? '打开本地文件夹' : '打开本地文件位置';
+      ? '打开本地文件夹'
+      : '打开本地文件位置';
     menu.hidden = false;
     menu.style.left = Math.min(event.clientX, window.innerWidth - 210) + 'px';
-    menu.style.top = Math.max(8, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8)) + 'px';
+    menu.style.top =
+      Math.max(8, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8)) + 'px';
     menu.querySelector('button:not([hidden])').focus();
   });
   document.addEventListener('pointerdown', (event) => {
@@ -135,20 +153,35 @@ export function initNotesEnhancements(ctx) {
     actionMode = kind;
     actionPath = path;
     actionFolder = folder;
+    actionPaths =
+      !folder && state().selectedNotes.includes(path) ? [...state().selectedNotes] : [path];
+    const multiple = !folder && actionPaths.length > 1;
     const noun = folder ? '文件夹' : '笔记';
     $('manageTitle').textContent =
       (kind === 'delete' ? '删除' : kind === 'rename' ? '重命名' : '移动') + noun;
+    if (multiple) $('manageTitle').textContent += '（' + actionPaths.length + ' 篇）';
     $('manageDescription').textContent =
       kind === 'delete'
         ? '删除「' +
           nameOf(path) +
           '」？' +
           (folder
-            ? storage.desktop ? '文件夹及其全部内容将移入系统回收站。' : '这会删除文件夹及其中的全部浏览器草稿。'
+            ? storage.desktop
+              ? '文件夹及其全部内容将移入系统回收站。'
+              : '这会删除文件夹及其中的全部浏览器草稿。'
             : storage.desktop
-            ? '文件将移入系统回收站，引用的图片附件会保留。'
-            : '这会删除当前浏览器中的笔记草稿。')
-        : folder ? '文件夹及其内容会同步更名，当前打开的笔记会继续保留。' : '修改会同步到本地 MD 文件。';
+              ? '文件将移入系统回收站，引用的图片附件会保留。'
+              : '这会删除当前浏览器中的笔记草稿。')
+        : folder
+          ? '文件夹及其内容会同步更名，当前打开的笔记会继续保留。'
+          : '修改会同步到本地 MD 文件。';
+    if (multiple)
+      $('manageDescription').textContent =
+        (kind === 'delete' ? '删除所选 ' : '移动所选 ') +
+        actionPaths.length +
+        ' 篇笔记：' +
+        actionPaths.map(nameOf).join('、') +
+        (kind === 'delete' && storage.desktop ? '。文件将移入系统回收站。' : '');
     $('manageName').previousElementSibling.textContent = noun + '名称';
     $('manageName').value = folder ? nameOf(path) : nameOf(path).replace(/\.(md|markdown)$/i, '');
     $('manageName').hidden = kind !== 'rename';
@@ -174,7 +207,9 @@ export function initNotesEnhancements(ctx) {
       ctx.openNew(action === 'new-folder' ? 'folder' : 'new', '', path);
     } else if (action === 'reveal') {
       hideMenu();
-      void (folder ? storage.open(ctx.fullPath(path)) : storage.reveal(ctx.fullPath(path))).catch((e) => toast(message(e)));
+      void (folder ? storage.open(ctx.fullPath(path)) : storage.reveal(ctx.fullPath(path))).catch(
+        (e) => toast(message(e)),
+      );
     } else manage(action, path, folder);
   });
   $('manageCancel').addEventListener('click', () => {
@@ -184,7 +219,7 @@ export function initNotesEnhancements(ctx) {
     if (state().busy) event.preventDefault();
   });
   async function moveNote(relative, destination) {
-    if (relative === destination) return;
+    if (relative === destination) return true;
     if (!(await flush())) return false;
     const s = state(),
       document = await storage.read({ root: s.root, relative });
@@ -205,6 +240,34 @@ export function initNotesEnhancements(ctx) {
     toast('已移动到 ' + (parent(destination) || '笔记库根目录'));
     return true;
   }
+  function destinations(paths, folder) {
+    const targets = paths.map((path) => (folder ? folder + '/' : '') + nameOf(path));
+    const existing = state().entries.map((entry) => entry.relative.toLowerCase());
+    const used = new Set();
+    targets.forEach((target, index) => {
+      const key = target.toLowerCase();
+      if (used.has(key) || (target !== paths[index] && existing.includes(key)))
+        throw new Error('目标位置已有同名文件或所选笔记重名：' + nameOf(target));
+      used.add(key);
+    });
+    return targets;
+  }
+  async function moveNotes(paths, folder) {
+    const targets = destinations(paths, folder);
+    const completed = [];
+    try {
+      for (let i = 0; i < paths.length; i++) {
+        if (paths[i] !== targets[i] && !(await moveNote(paths[i], targets[i]))) return false;
+        completed.push(targets[i]);
+      }
+    } catch (error) {
+      throw new Error('已移动 ' + completed.length + '/' + paths.length + ' 篇。' + message(error));
+    } finally {
+      ctx.selectNotes([...completed, ...paths.slice(completed.length)]);
+    }
+    toast('已移动 ' + paths.length + ' 篇笔记');
+    return true;
+  }
   $('manageForm').addEventListener('submit', (event) => {
     event.preventDefault();
     void withBusy(async () => {
@@ -213,32 +276,69 @@ export function initNotesEnhancements(ctx) {
         if (actionFolder) {
           if (!(await flush())) return;
           const s = state();
-          const selected = s.session?.relative.startsWith(actionPath + '/') ? s.session.relative : null;
+          const selected = s.session?.relative.startsWith(actionPath + '/')
+            ? s.session.relative
+            : null;
           let destination = null;
           if (actionMode === 'rename') {
             const name = $('manageName').value.trim();
             if (!ctx.validNoteName(name)) throw new Error('请输入有效的文件夹名称');
             destination = (parent(actionPath) ? parent(actionPath) + '/' : '') + name;
-            if (destination === actionPath) { dialog.close(); return; }
-            await storage.renameFolder({ root: s.root, relative: actionPath, name });
+            if (destination === actionPath) {
+              dialog.close();
+              return;
+            }
+            await storage.renameFolder({
+              root: s.root,
+              relative: actionPath,
+              name,
+            });
           } else {
             await storage.removeFolder({ root: s.root, relative: actionPath });
             if (selected) ctx.clearSession();
           }
           ctx.folderPathsChanged(actionPath, destination);
           await ctx.refreshEntries();
-          if (selected && destination) await ctx.loadNote(destination + selected.slice(actionPath.length));
-          toast(destination ? '文件夹已重命名' : storage.desktop ? '文件夹已移入回收站' : '文件夹已删除');
+          if (selected && destination)
+            await ctx.loadNote(destination + selected.slice(actionPath.length));
+          toast(
+            destination
+              ? '文件夹已重命名'
+              : storage.desktop
+                ? '文件夹已移入回收站'
+                : '文件夹已删除',
+          );
+        } else if (actionPaths.length > 1 && actionMode === 'move') {
+          if (!(await moveNotes(actionPaths, $('manageFolder').value))) return;
         } else if (actionMode === 'delete') {
           if (!(await flush())) return;
-          const s = state(),
-            document = await storage.read({ root: s.root, relative: actionPath });
-          await storage.remove({ root: s.root, relative: actionPath, expected: document.revision });
-          ctx.writeDraft(null, s.root, actionPath);
-          delete prefs.stars[s.root + '/' + actionPath];
-          ctx.persistPrefs();
-          if (s.session?.relative === actionPath) ctx.clearSession();
-          await ctx.refreshEntries();
+          const s = state();
+          let completed = 0;
+          try {
+            for (const path of actionPaths) {
+              const document = await storage.read({
+                root: s.root,
+                relative: path,
+              });
+              await storage.remove({
+                root: s.root,
+                relative: path,
+                expected: document.revision,
+              });
+              ctx.writeDraft(null, s.root, path);
+              delete prefs.stars[s.root + '/' + path];
+              if (state().session?.relative === path) ctx.clearSession();
+              completed++;
+            }
+          } catch (error) {
+            throw new Error(
+              '已删除 ' + completed + '/' + actionPaths.length + ' 篇。' + message(error),
+            );
+          } finally {
+            ctx.persistPrefs();
+            await ctx.refreshEntries();
+            ctx.selectNotes(actionPaths.slice(completed));
+          }
           toast(storage.desktop ? '笔记已移入回收站' : '笔记已删除');
         } else {
           const original = nameOf(actionPath),
@@ -267,6 +367,12 @@ export function initNotesEnhancements(ctx) {
     const row = event.target.closest('[data-note],[data-folder]');
     const path = row?.dataset.note ?? row?.dataset.folder;
     if (path && ['F2', 'Delete'].includes(event.key)) {
+      if (
+        event.key === 'F2' &&
+        !row.hasAttribute('data-folder') &&
+        state().selectedNotes.length > 1
+      )
+        return;
       event.preventDefault();
       manage(event.key === 'F2' ? 'rename' : 'delete', path, row.hasAttribute('data-folder'));
     }
@@ -274,9 +380,23 @@ export function initNotesEnhancements(ctx) {
 
   $('tree').addEventListener('pointerdown', (event) => {
     const row = event.target.closest('[data-note]');
-    if (!row || event.button !== 0 || state().busy) return;
+    if (
+      !row ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      state().busy
+    )
+      return;
+    event.preventDefault();
+    row.focus({ preventScroll: true });
+    interaction = true;
     dragging = {
       path: row.dataset.note,
+      paths: state().selectedNotes.includes(row.dataset.note)
+        ? [...state().selectedNotes]
+        : [row.dataset.note],
       x: event.clientX,
       y: event.clientY,
       active: false,
@@ -294,13 +414,16 @@ export function initNotesEnhancements(ctx) {
     dragging.active = true;
     interaction = true;
     dragLabel.hidden = false;
-    dragLabel.textContent = nameOf(dragging.path);
+    dragLabel.textContent =
+      dragging.paths.length > 1 ? dragging.paths.length + ' 篇笔记' : nameOf(dragging.path);
     dragLabel.style.left = event.clientX + 13 + 'px';
     dragLabel.style.top = event.clientY + 13 + 'px';
     dragging.target?.classList.remove('nt-drop-over');
-    dragging.target = document
+    const hovered = document
       .elementFromPoint(event.clientX, event.clientY)
       ?.closest('[data-folder],[data-move-folder]');
+    dragging.target =
+      hovered && ($('tree').contains(hovered) || hovered === dropRoot) ? hovered : null;
     dragging.target?.classList.add('nt-drop-over');
     const rect = $('tree').getBoundingClientRect();
     if (event.clientY < rect.top + 28) $('tree').scrollTop -= 12;
@@ -320,7 +443,7 @@ export function initNotesEnhancements(ctx) {
     }, 0);
     if (event.type === 'pointercancel' || !drag.target) return;
     const folder = drag.target.dataset.folder ?? drag.target.dataset.moveFolder;
-    void withBusy(() => moveNote(drag.path, (folder ? folder + '/' : '') + nameOf(drag.path)));
+    void withBusy(() => moveNotes(drag.paths, folder));
   }
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
@@ -465,30 +588,23 @@ export function initNotesEnhancements(ctx) {
   });
 
   function originalImage(image) {
-    if (!image.src) return;
-    $('originalImage').src = image.src;
-    $('imageDimensions').textContent = '100% · ' + image.naturalWidth + ' × ' + image.naturalHeight;
-    viewer.showModal();
-    viewer.querySelector('.nt-viewer-scroll').scrollTo(0, 0);
+    imageViewer.open(image);
   }
-  $('imageClose').addEventListener('click', () => viewer.close());
-  viewer.addEventListener('click', (event) => {
-    if (event.target === viewer) viewer.close();
-  });
-  viewer.addEventListener('close', () => {
-    $('originalImage').removeAttribute('src');
-  });
   page.addEventListener('notes:preview', () => {
     for (const image of $('preview').querySelectorAll('img')) {
       const wrapper = node('span', { class: 'nt-image-block' });
       wrapper.contentEditable = 'false';
       image.replaceWith(wrapper);
       wrapper.append(image);
-      image.title = '点击以 100% 比例查看；拖动右下角缩放';
+      image.title = '点击查看大图，滚轮缩放、左键拖动；拖动右下角调整笔记显示宽度';
       image.tabIndex = 0;
       const resize = node(
         'button',
-        { class: 'nt-image-resize', title: '拖动缩放图片', 'aria-label': '缩放图片' },
+        {
+          class: 'nt-image-resize',
+          title: '拖动缩放图片',
+          'aria-label': '缩放图片',
+        },
         '↘',
       );
       const size = node('span', { class: 'nt-image-size' });
@@ -510,7 +626,10 @@ export function initNotesEnhancements(ctx) {
         if (state().busy) return;
         event.preventDefault();
         event.stopPropagation();
-        resizing = { x: event.clientX, width: image.getBoundingClientRect().width };
+        resizing = {
+          x: event.clientX,
+          width: image.getBoundingClientRect().width,
+        };
         interaction = true;
         resize.setPointerCapture(event.pointerId);
       });
@@ -567,6 +686,7 @@ export function initNotesEnhancements(ctx) {
       if (
         now.root !== s.root ||
         now.busy ||
+        interaction ||
         now.session !== s.session ||
         now.session?.saving ||
         now.session?.revision !== revision
@@ -578,12 +698,16 @@ export function initNotesEnhancements(ctx) {
       if (!s.session) return;
       let disk;
       try {
-        disk = await storage.read({ root: s.root, relative: s.session.relative });
+        disk = await storage.read({
+          root: s.root,
+          relative: s.session.relative,
+        });
       } catch (error) {
         if (
           state().session !== s.session ||
           state().root !== s.root ||
           state().busy ||
+          interaction ||
           s.session.saving ||
           s.session.revision !== revision
         )
@@ -603,6 +727,7 @@ export function initNotesEnhancements(ctx) {
         state().session !== s.session ||
         state().root !== s.root ||
         state().busy ||
+        interaction ||
         s.session.saving ||
         s.session.revision !== revision
       )
