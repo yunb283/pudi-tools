@@ -13,6 +13,7 @@ import { initVideoDownload } from './video-download-page.js';
 import { initPdfPage } from './pdf-page.js';
 import { initSysInfo } from './sysinfo-page.js';
 import { initShutdown } from './shutdown-page.js';
+import { initNotesPage } from './notes-page.js';
 import { initFlipClock } from './clock-page.js';
 import { initFlowmap } from './flowmap-page.js';
 import { initModelPage } from './model-page.js';
@@ -116,6 +117,7 @@ const tabRename = document.getElementById('tab-rename');
 const tabSysInfo = document.getElementById('tab-sysinfo');
 const tabDiskmon = document.getElementById('tab-diskmon');
 const tabShutdown = document.getElementById('tab-shutdown');
+const tabNotes = document.getElementById('tab-notes');
 const pageSplit = document.getElementById('page-split');
 const pageMerge = document.getElementById('page-merge');
 const pageConvert = document.getElementById('page-convert');
@@ -138,6 +140,7 @@ const pageRename = document.getElementById('page-rename');
 const pageSysInfo = document.getElementById('page-sysinfo');
 const pageDiskmon = document.getElementById('page-diskmon');
 const pageShutdown = document.getElementById('page-shutdown');
+const pageNotes = document.getElementById('page-notes');
 
 // 科幻纹理生成：iframe 懒加载 + 缩放 + 保存桥接都收在这个模块里
 const sftexApi = initSftexPage();
@@ -250,6 +253,7 @@ initFlipClock();
 const flowmapApi = initFlowmap();
 const modelApi = initModelPage();
 const renameApi = initRenamePage();
+const notesApi = initNotesPage();
 
 // 两行封顶的那几行（各页状态行、GIF 页信息行）只显示两行，超出省略号；
 // 完整文字挂到 title 上，鼠标悬停看全文
@@ -282,6 +286,7 @@ const tabs = [
   ['sysinfo', tabSysInfo, pageSysInfo, []],
   ['diskmon', tabDiskmon, pageDiskmon, []],
   ['shutdown', tabShutdown, pageShutdown, []],
+  ['notes', tabNotes, pageNotes, []],
 ];
 
 // 页签行的两块「药丸」:.tab-ind 标当前页签,.tab-hover 跟手做悬停底色
@@ -318,6 +323,7 @@ function showTab(which) {
   requestAnimationFrame(() => active[3].forEach((v) => v.redraw()));
   // 第一次进这个页签才加载 iframe，避免启动时就分配那几张 8K 画布
   if (which === 'sftex') sftexApi.activate();
+  if (which === 'notes') void notesApi.activate();
 }
 
 tabSplit.addEventListener('click', () => showTab('split'));
@@ -340,6 +346,7 @@ tabRename.addEventListener('click', () => showTab('rename'));
 tabSysInfo.addEventListener('click', () => showTab('sysinfo'));
 tabDiskmon.addEventListener('click', () => showTab('diskmon'));
 tabShutdown.addEventListener('click', () => showTab('shutdown'));
+tabNotes.addEventListener('click', () => showTab('notes'));
 
 // 页签微交互:悬停时半透明块跟手、点击出涟漪、按下回弹(回弹在 CSS 的 :active 里)
 for (const [, tabEl] of tabs) {
@@ -964,12 +971,16 @@ if (!currentWindow) {
   // 自动关机计时中退出就等于计划作废（计时只在软件内守）。第一次点先拦下来，
   // 切到那一页把原因写在状态行，再点一次才真退 —— 免得手滑把排好的关机弄没了
   let closeBlockedAt = 0;
-  appExitBtn.addEventListener('click', () => {
+  appExitBtn.addEventListener('click', async () => {
     openClosePop(false);
     if (shutdownApi.blocksClose() && Date.now() - closeBlockedAt > 5000) {
       closeBlockedAt = Date.now();
       showTab('shutdown');
       shutdownApi.reportCloseBlocked();
+      return;
+    }
+    if (!(await notesApi.flush())) {
+      showTab('notes');
       return;
     }
     window.__TAURI__.core.invoke('app_exit');
@@ -1029,6 +1040,10 @@ themeBtn.addEventListener('click', (ev) => {
 });
 
 onGlobalDrop((entries) => {
+  if (!pageNotes.classList.contains('hidden')) {
+    void notesApi.importEntries(entries);
+    return;
+  }
   // 科幻纹理生成是独立 iframe，不吃宿主的拖放；不拦住的话会误落到「序列图合并」
   if (!pageSftex.classList.contains('hidden')) return;
   // 批量重命名页：接受任意文件 / 文件夹，谁在前台就交给谁（放最前，类型不再过滤）

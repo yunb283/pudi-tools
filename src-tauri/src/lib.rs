@@ -18,6 +18,7 @@ use std::os::windows::process::CommandExt;
 mod system;
 mod word;
 mod diskmon;
+mod notes;
 
 /// Windows 的 CREATE_NO_WINDOW：启动控制台子进程时不要新建控制台窗口。
 #[cfg(windows)]
@@ -2477,6 +2478,20 @@ fn app_exit(app: tauri::AppHandle) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            // 计划扫描复用已有进程，不额外拉起窗口或让计划任务失效。
+            if args.iter().any(|arg| arg == diskmon::sys::SILENT_ARG) {
+                if let Some(state) = app.try_state::<diskmon::DiskmonState>() {
+                    let _ = diskmon::commands::dm_start_scan(app.clone(), state);
+                }
+                return;
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             #[cfg(windows)]
@@ -2592,6 +2607,16 @@ pub fn run() {
             make_dir,
             open_path,
             reveal_file,
+            notes::notes_library,
+            notes::notes_read,
+            notes::notes_image,
+            notes::notes_save,
+            notes::notes_create_folder,
+            notes::notes_move,
+            notes::notes_delete,
+            notes::notes_rename_folder,
+            notes::notes_delete_folder,
+            notes::notes_add_image,
             pick_files,
             stat_paths,
             list_dir,

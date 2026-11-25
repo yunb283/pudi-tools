@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="styles.css" />
     <!-- 磁盘监测（React 子应用）的组件样式，选择器全部作用域化到 #page-diskmon -->
     <link rel="stylesheet" href="diskmon/style.css" />
+    <link rel="stylesheet" href="notes/style.css" />
     <!-- 模型预览页用的 three.js 0.180.0（MIT）整包放在本地 vendor，裸模块名靠 importmap 指过去，离线可用 -->
     <script type="importmap">
       {
@@ -406,6 +407,7 @@
       <button class="tab" id="tab-sysinfo">电脑配置</button>
       <button class="tab" id="tab-diskmon">磁盘监测</button>
       <button class="tab" id="tab-shutdown">自动关机</button>
+      <button class="tab" id="tab-notes">笔记</button>
     </div>
 
     <div class="page" id="page-split">
@@ -2664,6 +2666,380 @@
       </div>
 
       <div class="rn-toast" id="rn-toast"></div>
+    </div>
+
+    <!-- 本地 Markdown 笔记 -->
+    <div class="page hidden" id="page-notes">
+      <svg
+        width="0"
+        height="0"
+        style="position: absolute; overflow: hidden"
+        aria-hidden="true"
+      >
+        <defs>
+          <symbol id="nt-i-note" viewBox="0 0 24 24">
+            <path
+              d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"
+            />
+          </symbol>
+          <symbol id="nt-i-folder" viewBox="0 0 24 24">
+            <path
+              d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"
+            />
+          </symbol>
+          <symbol id="nt-i-search" viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4 4" />
+          </symbol>
+          <symbol id="nt-i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </symbol>
+          <symbol id="nt-i-chevron" viewBox="0 0 24 24">
+            <path d="m7 10 5 5 5-5" />
+          </symbol>
+          <symbol id="nt-i-external" viewBox="0 0 24 24">
+            <path
+              d="M14 3h7v7M21 3 11 13M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"
+            />
+          </symbol>
+          <symbol id="nt-i-save" viewBox="0 0 24 24">
+            <path
+              d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2zM7 3v6h10V3M7 21v-8h10v8"
+            />
+          </symbol>
+          <symbol id="nt-i-star" viewBox="0 0 24 24">
+            <path
+              d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"
+            />
+          </symbol>
+          <symbol id="nt-i-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"
+            />
+          </symbol>
+          <symbol id="nt-i-code" viewBox="0 0 24 24">
+            <path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" />
+          </symbol>
+          <symbol id="nt-i-link" viewBox="0 0 24 24">
+            <path
+              d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 2 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"
+              transform="translate(2 0)"
+            />
+          </symbol>
+          <symbol id="nt-i-list" viewBox="0 0 24 24">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+          </symbol>
+          <symbol id="nt-i-check" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="17" height="17" rx="3" />
+            <path d="m7 12 4 4L21 5" />
+          </symbol>
+          <symbol id="nt-i-import" viewBox="0 0 24 24">
+            <path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" />
+          </symbol>
+          <symbol id="nt-i-refresh" viewBox="0 0 24 24">
+            <path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3" />
+          </symbol>
+        </defs>
+      </svg>
+      <main class="shell">
+        <aside class="sidebar" aria-label="笔记目录">
+          <div class="sidebar-head">
+            <div class="sidebar-title">
+              我的笔记 <span class="counter" id="nt-totalCount">0</span>
+            </div>
+            <button
+              class="icon"
+              id="nt-newNote"
+              title="新建笔记 · Ctrl+N"
+              aria-label="新建笔记"
+            >
+              <svg><use href="#nt-i-plus" /></svg>
+            </button>
+          </div>
+          <label class="search"
+            ><svg><use href="#nt-i-search" /></svg
+            ><input
+              id="nt-search"
+              type="search"
+              placeholder="搜索笔记…"
+              aria-label="搜索笔记"
+            /><kbd>Ctrl K</kbd></label
+          >
+          <div class="filters" role="group" aria-label="筛选笔记">
+            <button class="filter active" data-filter="all" aria-pressed="true">
+              全部</button
+            ><button class="filter" data-filter="recent" aria-pressed="false">
+              最近</button
+            ><button class="filter" data-filter="starred" aria-pressed="false">
+              收藏
+            </button>
+          </div>
+          <div class="section-label">
+            文件目录
+            <div class="section-actions">
+              <button
+                class="icon"
+                id="nt-newFolder"
+                title="新建文件夹"
+                aria-label="新建文件夹"
+              >
+                <svg><use href="#nt-i-folder" /></svg></button
+              ><button
+                class="icon"
+                id="nt-refreshLibrary"
+                title="刷新目录"
+                aria-label="刷新目录"
+              >
+                <svg><use href="#nt-i-refresh" /></svg></button
+              ><button
+                class="icon"
+                id="nt-importNote"
+                title="导入 Markdown 文件"
+                aria-label="导入 Markdown 文件"
+              >
+                <svg><use href="#nt-i-import" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tree" id="nt-tree"></div>
+          <div class="library">
+            <div class="library-label">
+              <span class="local-dot"></span>本地笔记库
+            </div>
+            <div class="library-path" id="nt-libraryPath">正在打开笔记库…</div>
+            <div class="library-actions">
+              <button id="nt-openLibrary">
+                <svg><use href="#nt-i-folder" /></svg>打开文件夹</button
+              ><button id="nt-changeLibrary">更改位置</button>
+            </div>
+          </div>
+          <div class="prototype-note" id="nt-storageHint">
+            自动保存 · 独立 Markdown 文件
+          </div>
+        </aside>
+        <section class="workspace" aria-label="Markdown 笔记编辑器">
+          <header class="document-head">
+            <div>
+              <div class="document-name">
+                <h1 id="nt-noteTitle">笔记</h1>
+                <span class="md-badge">.md</span>
+              </div>
+              <div class="doc-meta">
+                <span id="nt-updatedAt">尚未打开笔记</span><span>·</span
+                ><span class="save-dot"></span
+                ><span id="nt-saveStatus" role="status">未打开笔记</span>
+              </div>
+            </div>
+            <div class="head-actions">
+              <button
+                class="icon"
+                id="nt-starNote"
+                aria-label="收藏当前笔记"
+                aria-pressed="true"
+                title="取消收藏"
+              >
+                <svg><use href="#nt-i-star" /></svg></button
+              ><button class="btn" id="nt-openLocation">
+                <svg><use href="#nt-i-external" /></svg>本地文件位置</button
+              ><button
+                class="btn primary"
+                id="nt-saveNote"
+                title="保存到本地 · Ctrl+S"
+              >
+                <svg><use href="#nt-i-save" /></svg>保存
+              </button>
+            </div>
+          </header>
+          <div class="toolbar">
+            <div class="format-tools" role="group" aria-label="Markdown 格式工具">
+              <button
+                class="icon"
+                data-format="heading"
+                title="二级标题"
+                aria-label="插入二级标题"
+              >
+                H₂</button
+              ><button
+                class="icon"
+                data-format="bold"
+                title="加粗"
+                aria-label="加粗"
+              >
+                B</button
+              ><button
+                class="icon"
+                data-format="italic"
+                title="斜体"
+                aria-label="斜体"
+              >
+                <i>I</i></button
+              ><span class="divider"></span
+              ><button
+                class="icon"
+                data-format="list"
+                title="无序列表"
+                aria-label="插入无序列表"
+              >
+                <svg><use href="#nt-i-list" /></svg></button
+              ><button
+                class="icon"
+                data-format="task"
+                title="待办事项"
+                aria-label="插入待办事项"
+              >
+                <svg><use href="#nt-i-check" /></svg></button
+              ><button
+                class="icon"
+                data-format="quote"
+                title="引用"
+                aria-label="插入引用"
+              >
+                ❞</button
+              ><span class="divider"></span
+              ><button
+                class="icon"
+                data-format="link"
+                title="链接"
+                aria-label="插入链接"
+              >
+                <svg><use href="#nt-i-link" /></svg></button
+              ><button
+                class="icon code-tool"
+                data-format="code"
+                title="代码块"
+                aria-label="插入代码块"
+              >
+                &lt;/&gt;
+              </button>
+            </div>
+            <div class="view-switch" role="group" aria-label="视图模式">
+              <button data-mode="edit" aria-pressed="false">编辑</button
+              ><button data-mode="split" aria-pressed="false">
+                分栏</button
+              ><button data-mode="preview" class="active" aria-pressed="true">预览</button>
+            </div>
+          </div>
+          <div class="error-banner" id="nt-errorBanner" role="alert" hidden>
+            <span id="nt-errorText"></span
+            ><button class="btn" id="nt-reloadNote">重新载入</button
+            ><button class="btn" id="nt-saveAs">另存为</button>
+          </div>
+          <div class="empty-state" id="nt-emptyState">
+            <svg><use href="#nt-i-note" /></svg>
+            <h2>从一篇笔记开始</h2>
+            <p>
+              在左侧选择笔记，或新建一篇 Markdown
+              笔记。每篇笔记都会独立保存在本地笔记库。
+            </p>
+            <button class="btn primary" id="nt-emptyNew">
+              <svg><use href="#nt-i-plus" /></svg>新建笔记
+            </button>
+          </div>
+          <div class="editor-area" hidden data-mode="preview" id="nt-editorArea">
+            <section class="pane source-pane" aria-label="Markdown 源码">
+              <div class="pane-label">
+                <span
+                  ><svg><use href="#nt-i-code" /></svg>MARKDOWN</span
+                ><span>纯文本编辑</span>
+              </div>
+              <div class="source-wrap">
+                <div
+                  class="line-numbers"
+                  id="nt-lineNumbers"
+                  aria-hidden="true"
+                ></div>
+                <textarea
+                  id="nt-editor"
+                  aria-label="Markdown 编辑内容"
+                  wrap="off"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+            </section>
+            <section class="pane preview-pane" aria-label="渲染预览">
+              <div class="pane-label">
+                <span>预览 · 可直接编辑</span
+                ><span><span class="local-dot"></span>实时渲染</span>
+              </div>
+              <div class="preview-scroll" id="nt-previewScroll">
+                <article class="markdown" id="nt-preview" role="textbox" aria-label="预览编辑内容" aria-multiline="true" contenteditable="false" spellcheck="false"></article>
+              </div>
+            </section>
+          </div>
+          <footer class="statusbar">
+            <button
+              class="file-location"
+              id="nt-footerLocation"
+              title="查看本地文件位置"
+            >
+              <svg><use href="#nt-i-folder" /></svg><span id="nt-filePath"></span
+              ><svg><use href="#nt-i-external" /></svg>
+            </button>
+            <div class="status-info">
+              <span id="nt-wordCount"></span
+              ><span id="nt-cursorPosition">行 1，列 1</span
+              ><span class="encoding">UTF-8 · Markdown</span
+              ><button
+                id="nt-exportNote"
+                title="下载当前 .md 文件"
+                style="font-size: 10px; color: var(--accent); padding: 0"
+              >
+                导出 MD
+              </button>
+            </div>
+          </footer>
+        </section>
+      </main>
+      <div class="toast" id="nt-toast" role="status"></div>
+      <input
+        type="file"
+        id="nt-fileInput"
+        accept=".md,.markdown,text/markdown,text/plain"
+        hidden
+      />
+
+      <dialog id="nt-newDialog" aria-labelledby="nt-newTitle">
+        <form id="nt-newForm">
+          <div class="dialog-head">
+            <h2 id="nt-newTitle">新建笔记</h2>
+            <button
+              type="button"
+              class="icon"
+              data-close="nt-newDialog"
+              aria-label="关闭"
+            >
+              ×
+            </button>
+          </div>
+          <label class="dialog-label" for="nt-newName" id="nt-nameLabel"
+            >笔记名称</label
+          ><input
+            class="dialog-input"
+            id="nt-newName"
+            maxlength="100"
+            required
+            autocomplete="off"
+            placeholder="给这篇笔记起个名字"
+          /><label class="dialog-label" for="nt-targetFolder">所在文件夹</label
+          ><select class="dialog-input" id="nt-targetFolder"></select>
+          <p id="nt-newHelp">笔记将以 UTF-8 编码保存为独立的 .md 文件。</p>
+          <div class="dialog-actions">
+            <button class="btn" type="button" data-close="nt-newDialog">取消</button
+            ><button class="btn primary" id="nt-createButton" type="submit">
+              创建笔记
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="nt-confirmDialog" aria-labelledby="nt-confirmTitle">
+        <div class="dialog-head"><h2 id="nt-confirmTitle">重新载入笔记</h2></div>
+        <p id="nt-confirmText"></p>
+        <div class="dialog-actions">
+          <button class="btn" id="nt-confirmCancel">取消</button
+          ><button class="btn primary" id="nt-confirmOk">重新载入</button>
+        </div>
+      </dialog>
     </div>
 
     <!-- 磁盘空间变化监测（仅 C 盘）：React + TypeScript 子应用挂载点 -->

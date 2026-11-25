@@ -1,6 +1,6 @@
 [package]
 name = "tauri-app"
-version = "0.1.42"
+version = "0.1.44"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2024"
@@ -54,7 +54,11 @@ windows-sys = { version = "0.52", features = [
     "Win32_System_WindowsProgramming",
     "Win32_System_Time",
     "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
 ] }
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
