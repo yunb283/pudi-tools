@@ -39,7 +39,25 @@
   <body>
     <!-- 自绘标题栏:系统标题栏已关闭(decorations: false),拖拽、最小化、最大化、关闭都在这里 -->
     <div class="titlebar" data-tauri-drag-region="deep">
-      <img class="tb-icon" src="assets/app-icon.png" alt="" draggable="false" />
+      <div class="app-menu-wrap" data-tauri-drag-region="false">
+        <button
+          class="app-menu-btn"
+          id="app-menu-button"
+          type="button"
+          aria-label="应用菜单"
+          aria-haspopup="menu"
+          aria-controls="app-menu"
+          aria-expanded="false"
+          title="应用菜单"
+        >
+          <img class="tb-icon" src="assets/app-icon.png" alt="" draggable="false" />
+        </button>
+        <div class="app-menu" id="app-menu" role="menu" aria-label="应用菜单" hidden>
+          <button class="app-menu-item" id="app-about" type="button" role="menuitem">
+            关于
+          </button>
+        </div>
+      </div>
       <span class="tb-title">布丁工具箱</span>
       <!-- 工具列表:只管页签显示与否,勾掉哪个就从这一行拿走,不动各页自己的功能 -->
       <div class="tlist-wrap">
@@ -4741,6 +4759,15 @@
         </form>
       </dialog>
     </div>
+
+    <dialog class="app-about" id="app-about-dialog" aria-labelledby="app-about-title" aria-describedby="app-about-version">
+      <img class="app-about-icon" src="assets/app-icon.png" alt="布丁工具箱图标" draggable="false" />
+      <h2 id="app-about-title">布丁工具箱</h2>
+      <p id="app-about-version" aria-live="polite">正在读取版本号…</p>
+      <form method="dialog">
+        <button class="btn" type="submit" autofocus>关闭</button>
+      </form>
+    </dialog>
 
     <script type="module" src="diskmon/app.js"></script>
     <script type="module" src="js/main.js"></script>

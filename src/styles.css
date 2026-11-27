@@ -452,6 +452,97 @@ body {
   pointer-events: none;
 }
 
+.app-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.app-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-menu-btn:hover,
+.app-menu-btn[aria-expanded="true"] {
+  background: var(--pin-hover);
+}
+
+.app-menu-btn:focus-visible,
+.app-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.app-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 90;
+  min-width: 148px;
+  padding: 5px;
+  background: var(--bg-modal);
+  border: 1px solid var(--border-modal);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.app-menu-item {
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-menu-item:hover,
+.app-menu-item:focus-visible {
+  background: var(--bg-menu-hover);
+}
+
+.app-about {
+  width: min(340px, calc(100vw - 40px));
+  margin: auto;
+  padding: 30px;
+  border: 1px solid var(--border-modal);
+  border-radius: 14px;
+  background: var(--bg-modal);
+  color: var(--text-main);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.app-about::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.app-about-icon {
+  width: 80px;
+  height: 80px;
+}
+
+.app-about h2 {
+  margin: 16px 0 8px;
+  font-size: 20px;
+  color: var(--text-title);
+}
+
+.app-about p {
+  margin: 0 0 24px;
+  color: var(--muted-a6);
+  user-select: text;
+}
+
 .tb-title {
   color: var(--text-titlebar);
   font-size: 12px;

@@ -4,6 +4,8 @@
 
 版本号由 `scripts/bump-version.mjs` 统一维护（每次构建自动 +1），以 `package.json` 为准。自绘标题栏、深色 / 浅色主题、窗口置顶、页签显示与排序均可自定义，偏好保存在 `localStorage`。同一时间只运行一个工具箱进程，重复启动会恢复并聚焦已有窗口；磁盘计划扫描会交由现有进程执行。
 
+点击左上角应用图标可展开菜单，选择「关于」查看软件图标、名称及当前程序的实际版本号。
+
 ## 功能一览
 
 共 21 个页签，全部可用。
@@ -115,6 +117,8 @@ node scripts/bump-version.mjs --dry-run   # 只看结果，不落盘
 - yt-dlp：GitHub Releases 的 `yt-dlp.exe`
 
 下载到 `src-tauri/resources/`，已存在且大小正常时会跳过。视频元数据通过 `ffmpeg -i` 解析，**不需要额外的 ffprobe.exe**。PDF 渲染用的 pdf.js 已随仓库放在 `src/vendor/pdfjs/`。
+
+要更新项目内置的 yt-dlp，运行 `powershell -ExecutionPolicy Bypass -File scripts/download-ytdlp.ps1 -Update`，脚本会下载官方最新稳定版，校验 SHA256 和版本号后替换旧文件，再构建即可把新版打入安装包。
 
 ## 目录结构
 

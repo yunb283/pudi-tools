@@ -30,6 +30,9 @@ import {
   VIDEO_EXTS,
 } from './platform.js';
 import { ripple, placePill, popOnce, prefersReduced } from './ui-motion.js';
+import { initAppMenu } from './app-menu.js';
+
+initAppMenu();
 
 function makeBgButtons(container, view, modes, current) {
   const names = ['黑', '亮', '棋盘格', '暗'];
@@ -1137,6 +1140,7 @@ document.addEventListener(
     if (e.key !== 'Enter') return;
     const t = e.target;
     const tag = t && t.tagName;
+    if (t instanceof Element && t.closest('.app-menu-wrap, #app-about-dialog')) return;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     e.preventDefault();
   },
