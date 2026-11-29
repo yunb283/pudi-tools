@@ -420,6 +420,7 @@
       <button class="tab" id="tab-dl">视频下载</button>
       <button class="tab" id="tab-pdf">PDF转图片</button>
       <button class="tab" id="tab-word">Word转图片</button>
+      <button class="tab" id="tab-ocr">文字识别</button>
       <button class="tab" id="tab-clock">翻页时钟</button>
       <button class="tab" id="tab-rename">批量重命名</button>
       <button class="tab" id="tab-sysinfo">电脑配置</button>
@@ -3674,6 +3675,99 @@
           ><button class="btn primary" id="nt-confirmOk">重新载入</button>
         </div>
       </dialog>
+    </div>
+
+    <!-- 本地文字识别：左侧原图与文字框，右侧识别结果 -->
+    <div class="page hidden" id="page-ocr">
+      <section class="panel ocr-panel" aria-label="待识别图片">
+        <div class="panel-head ocr-panel-head">
+          <span class="panel-title">原始图片</span>
+          <button class="btn small" id="ocr-import" type="button">导入图片…</button>
+        </div>
+        <div class="ocr-image-stage" id="ocr-image-stage">
+          <div class="ocr-image-empty" id="ocr-image-empty">
+            <span class="ocr-empty-title">尚未导入图片</span>
+            <span>选择或拖入一张图片</span>
+            <span class="ocr-empty-formats">PNG、JPG、BMP、WEBP、TIF / TIFF 等</span>
+          </div>
+          <img id="ocr-image" alt="待识别图片" draggable="false" hidden />
+          <svg
+            class="ocr-boxes"
+            id="ocr-boxes"
+            aria-label="识别文字区域"
+            preserveAspectRatio="xMidYMid meet"
+            hidden
+          ></svg>
+        </div>
+        <span class="ocr-preview-status" id="ocr-preview-status" role="status"></span>
+        <div class="ocr-file-row">
+          <span id="ocr-file-name">未选择文件</span>
+          <span id="ocr-image-size">-</span>
+        </div>
+        <div class="btn-row ocr-actions">
+          <button class="btn primary" id="ocr-recognize" type="button" disabled>
+            开始识别
+          </button>
+          <button class="btn" id="ocr-clear" type="button" disabled>清空</button>
+        </div>
+        <div class="help-label" id="ocr-local-note">
+          图片仅在本机处理，不会上传。首次识别需要加载内置模型，请稍候。
+        </div>
+      </section>
+
+      <section class="panel ocr-panel ocr-results-panel" aria-label="文字识别结果">
+        <div class="panel-head ocr-panel-head">
+          <span class="panel-title">识别结果</span>
+          <button
+            class="btn small"
+            id="ocr-toggle-boxes"
+            type="button"
+            aria-pressed="true"
+            disabled
+          >
+            隐藏框
+          </button>
+          <button class="btn small" id="ocr-copy-all" type="button" disabled>
+            复制全部
+          </button>
+        </div>
+        <div class="ocr-result-status">
+          <span id="ocr-status" role="status">导入图片后开始识别</span>
+          <span id="ocr-elapsed"></span>
+        </div>
+        <label class="ocr-field-label" for="ocr-full-text">完整文字</label>
+        <textarea
+          class="ocr-full-text"
+          id="ocr-full-text"
+          readonly
+          spellcheck="false"
+          placeholder="识别后的文字会显示在这里"
+        ></textarea>
+        <button
+          class="btn small ocr-details-toggle"
+          id="ocr-toggle-details"
+          type="button"
+          aria-controls="ocr-details"
+          aria-expanded="false"
+          disabled
+        >
+          识别明细
+        </button>
+        <div class="ocr-details" id="ocr-details" hidden>
+          <div class="ocr-details-head">
+            <span>识别明细</span>
+            <span id="ocr-region-count">0 段</span>
+          </div>
+          <div class="ocr-regions" id="ocr-regions">
+            <div class="ocr-regions-empty" id="ocr-regions-empty">
+              识别后会在这里显示每段文字、置信度和坐标
+            </div>
+          </div>
+          <div class="help-label">
+            识别框使用原图坐标；单击“复制”可单独复制对应文字。
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- 磁盘空间变化监测（仅 C 盘）：React + TypeScript 子应用挂载点 -->

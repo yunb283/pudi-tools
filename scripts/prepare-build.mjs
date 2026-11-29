@@ -44,5 +44,5 @@ run(process.execPath, [path.join(root, 'scripts', 'bump-version.mjs')], '递增�
 const deps = path.join(root, 'scripts', 'download-deps.ps1');
 if (fs.existsSync(deps)) {
   const ps = process.platform === 'win32' ? 'powershell' : 'pwsh';
-  run(ps, ['-ExecutionPolicy', 'Bypass', '-File', deps], '准备 ffmpeg / yt-dlp');
+  run(ps, ['-ExecutionPolicy', 'Bypass', '-File', deps], '准备 ffmpeg / yt-dlp / OCR 模型');
 }

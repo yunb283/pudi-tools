@@ -19,6 +19,7 @@ mod system;
 mod word;
 mod diskmon;
 mod notes;
+mod ocr;
 
 /// Windows 的 CREATE_NO_WINDOW：启动控制台子进程时不要新建控制台窗口。
 #[cfg(windows)]
@@ -2505,6 +2506,8 @@ pub fn run() {
             // 把它热起来，用户点导入时就只需要付热启动的那部分时间。
             warm_up_ffmpeg(app.handle().clone());
 
+            app.manage(ocr::OcrState::new());
+
             // 磁盘空间变化监测（仅 C 盘）：建库 + 注册状态；
             // 计划任务带 --diskmon-silent-scan 启动时，同步扫描完立即退出，不做常驻。
             let dm_init: Result<(), String> = (|| {
@@ -2595,6 +2598,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_exit,
+            ocr::ocr_recognize,
             pick_images,
             pick_dir,
             read_file,

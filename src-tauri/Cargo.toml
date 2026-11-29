@@ -1,6 +1,6 @@
 [package]
 name = "tauri-app"
-version = "0.1.49"
+version = "0.1.51"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2024"
@@ -25,6 +25,8 @@ tauri-plugin-dialog = "2.8.3"
 winreg = "0.56"
 # HEIC / HEIF 解码（纯 Rust，自带 HEVC intra 解码器，输出与 libheif 逐字节一致）
 zune-heic = "0.5"
+# 本地 PP-OCRv5 检测 / 识别；SIMD 加速预处理，模型由 resources 打包
+oar-ocr = { version = "0.10", default-features = false, features = ["download-binaries", "simd"] }
 
 # ===== 磁盘空间变化监测（仅 C 盘）=====
 # jwalk：Rayon 并行目录遍历，扫描任务放在后台线程，UI 不阻塞

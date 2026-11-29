@@ -11,6 +11,7 @@ import { initVideoConvert } from './video-convert-page.js';
 import { initAudioConvert } from './audio-convert-page.js';
 import { initVideoDownload } from './video-download-page.js';
 import { initPdfPage } from './pdf-page.js';
+import { initOcr } from './ocr-page.js';
 import { initSysInfo } from './sysinfo-page.js';
 import { initShutdown } from './shutdown-page.js';
 import { initNotesPage } from './notes-page.js';
@@ -137,7 +138,9 @@ const pageDl = document.getElementById('page-dl');
 const tabPdf = document.getElementById('tab-pdf');
 const pagePdf = document.getElementById('page-pdf');
 const tabWord = document.getElementById('tab-word');
+const tabOcr = document.getElementById('tab-ocr');
 const pageWord = document.getElementById('page-word');
+const pageOcr = document.getElementById('page-ocr');
 const pageClock = document.getElementById('page-clock');
 const pageRename = document.getElementById('page-rename');
 const pageSysInfo = document.getElementById('page-sysinfo');
@@ -250,6 +253,7 @@ const audioApi = initAudioConvert();
 const dlApi = initVideoDownload();
 const pdfApi = initPdfPage();
 const wordApi = initPdfPage({ word: true });
+const ocrApi = initOcr();
 initSysInfo();
 const shutdownApi = initShutdown();
 initFlipClock();
@@ -284,6 +288,7 @@ const tabs = [
   ['dl', tabDl, pageDl, []],
   ['pdf', tabPdf, pagePdf, []],
   ['word', tabWord, pageWord, []],
+  ['ocr', tabOcr, pageOcr, []],
   ['clock', tabClock, pageClock, []],
   ['rename', tabRename, pageRename, [renameApi]],
   ['sysinfo', tabSysInfo, pageSysInfo, []],
@@ -344,6 +349,7 @@ tabAudio.addEventListener('click', () => showTab('audio'));
 tabDl.addEventListener('click', () => showTab('dl'));
 tabPdf.addEventListener('click', () => showTab('pdf'));
 tabWord.addEventListener('click', () => showTab('word'));
+tabOcr.addEventListener('click', () => showTab('ocr'));
 tabClock.addEventListener('click', () => showTab('clock'));
 tabRename.addEventListener('click', () => showTab('rename'));
 tabSysInfo.addEventListener('click', () => showTab('sysinfo'));
@@ -1043,6 +1049,10 @@ themeBtn.addEventListener('click', (ev) => {
 });
 
 onGlobalDrop((entries) => {
+  if (!pageOcr.classList.contains('hidden')) {
+    ocrApi.importEntries(entries);
+    return;
+  }
   if (!pageNotes.classList.contains('hidden')) {
     void notesApi.importEntries(entries);
     return;
