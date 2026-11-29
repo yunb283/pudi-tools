@@ -179,10 +179,22 @@ html.light #page-notes {
   color: var(--muted);
 }
 #page-notes .tree {
+  position: relative;
   flex: 1;
   min-height: 80px;
   overflow: auto;
   padding: 0 8px 16px;
+}
+#page-notes .tree.selecting {
+  user-select: none;
+  cursor: crosshair;
+}
+#page-notes .tree-selection-box {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid var(--accent);
+  background: var(--accent-tint);
+  pointer-events: none;
 }
 #page-notes .folder {
   display: flex;

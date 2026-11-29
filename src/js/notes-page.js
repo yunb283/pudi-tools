@@ -40,6 +40,7 @@ export function initNotesPage() {
   const $ = (id) => document.getElementById('nt-' + id);
   const storage = createNotesStorage();
   const selection = createNoteSelection();
+  const tree = $('tree');
   let prefs = {};
   try {
     prefs = JSON.parse(localStorage.getItem(settingsKey)) || {};
@@ -159,7 +160,150 @@ export function initNotesPage() {
           })
       : date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '-');
   }
+  let treeDrag = null;
+  let selectionBox = null;
+  let suppressTreeClick = false;
+
+  function isTreeBlank(target) {
+    return target === tree || target.classList?.contains('empty');
+  }
+
+  function treeViewport() {
+    const rect = tree.getBoundingClientRect();
+    return {
+      left: rect.left + tree.clientLeft,
+      top: rect.top + tree.clientTop,
+      right: rect.left + tree.clientLeft + tree.clientWidth,
+      bottom: rect.top + tree.clientTop + tree.clientHeight,
+    };
+  }
+
+  function ensureSelectionBox() {
+    if (!selectionBox) {
+      selectionBox = document.createElement('div');
+      selectionBox.className = 'tree-selection-box';
+      selectionBox.hidden = true;
+    }
+    if (selectionBox.parentElement !== tree) tree.append(selectionBox);
+    return selectionBox;
+  }
+
+  function paintTreeDrag() {
+    if (!treeDrag) return;
+    const viewport = treeViewport();
+    const left = Math.max(viewport.left, Math.min(treeDrag.startX, treeDrag.currentX));
+    const right = Math.min(viewport.right, Math.max(treeDrag.startX, treeDrag.currentX));
+    const top = Math.max(viewport.top, Math.min(treeDrag.startY, treeDrag.currentY));
+    const bottom = Math.min(viewport.bottom, Math.max(treeDrag.startY, treeDrag.currentY));
+    const box = ensureSelectionBox();
+    box.hidden = false;
+    box.style.left = left - viewport.left + tree.scrollLeft + 'px';
+    box.style.top = top - viewport.top + tree.scrollTop + 'px';
+    box.style.width = Math.max(0, right - left) + 'px';
+    box.style.height = Math.max(0, bottom - top) + 'px';
+    const visible = new Set(visibleNotes());
+    const matches = [...tree.querySelectorAll('[data-note]')].filter((row) => {
+      if (!visible.has(row.dataset.note)) return false;
+      const rect = row.getBoundingClientRect();
+      return rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
+    });
+    selection.replace([...new Set([...treeDrag.base, ...matches.map((row) => row.dataset.note)])]);
+    paintSelection();
+  }
+
+  function scrollTreeDuringDrag() {
+    if (!treeDrag) return;
+    const viewport = treeViewport();
+    const edge = 28;
+    const before = tree.scrollTop;
+    if (treeDrag.currentY < viewport.top + edge)
+      tree.scrollTop -= Math.ceil((viewport.top + edge - treeDrag.currentY) / 3);
+    else if (treeDrag.currentY > viewport.bottom - edge)
+      tree.scrollTop += Math.ceil((treeDrag.currentY - viewport.bottom + edge) / 3);
+    if (tree.scrollTop !== before) paintTreeDrag();
+    treeDrag.frame = requestAnimationFrame(scrollTreeDuringDrag);
+  }
+
+  function finishTreeDrag(cancelled = false) {
+    if (!treeDrag) return;
+    const drag = treeDrag;
+    if (!cancelled && drag.moved) paintTreeDrag();
+    treeDrag = null;
+    cancelAnimationFrame(drag.frame);
+    tree.classList.remove('selecting');
+    if (selectionBox) selectionBox.hidden = true;
+    if (tree.hasPointerCapture(drag.pointerId)) tree.releasePointerCapture(drag.pointerId);
+    if (cancelled) {
+      selection.replace(drag.base);
+      paintSelection();
+    } else if (drag.moved) {
+      suppressTreeClick = true;
+      setTimeout(() => {
+        suppressTreeClick = false;
+      }, 0);
+    }
+  }
+
+  tree.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || busy || treeDrag || !isTreeBlank(event.target)) return;
+    const viewport = treeViewport();
+    if (
+      event.clientX < viewport.left ||
+      event.clientX > viewport.right ||
+      event.clientY < viewport.top ||
+      event.clientY > viewport.bottom
+    )
+      return;
+    treeDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      currentX: event.clientX,
+      currentY: event.clientY,
+      base: event.ctrlKey || event.metaKey ? selection.paths : [],
+      moved: false,
+      frame: 0,
+    };
+    tree.setPointerCapture(event.pointerId);
+    tree.classList.add('selecting');
+  });
+
+  tree.addEventListener('pointermove', (event) => {
+    if (!treeDrag || event.pointerId !== treeDrag.pointerId) return;
+    treeDrag.currentX = event.clientX;
+    treeDrag.currentY = event.clientY;
+    if (!treeDrag.moved && Math.hypot(event.clientX - treeDrag.startX, event.clientY - treeDrag.startY) >= 4) {
+      treeDrag.moved = true;
+      treeDrag.frame = requestAnimationFrame(scrollTreeDuringDrag);
+    }
+    if (treeDrag.moved) {
+      event.preventDefault();
+      paintTreeDrag();
+    }
+  });
+
+  tree.addEventListener('pointerup', (event) => {
+    if (!treeDrag || event.pointerId !== treeDrag.pointerId) return;
+    treeDrag.currentX = event.clientX;
+    treeDrag.currentY = event.clientY;
+    finishTreeDrag();
+  });
+
+  tree.addEventListener('pointercancel', (event) => {
+    if (!treeDrag || event.pointerId !== treeDrag.pointerId) return;
+    finishTreeDrag(true);
+  });
+
+  tree.addEventListener('scroll', () => {
+    if (treeDrag?.moved) paintTreeDrag();
+  });
+
   function renderTree() {
+    finishTreeDrag(true);
+    if (selectionBox) {
+      selectionBox.remove();
+      selectionBox = null;
+    }
     const files = entries.filter(
       (e) => !e.folder && e.relative !== 'attachments' && !e.relative.startsWith('attachments/'),
     );
@@ -793,7 +937,13 @@ export function initNotesPage() {
     true,
   );
   $('search').addEventListener('input', renderTree);
-  $('tree').addEventListener('click', (event) => {
+  tree.addEventListener('click', (event) => {
+    if (suppressTreeClick) {
+      suppressTreeClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (busy) return;
     const note = event.target.closest('[data-note]');
     if (note) {
@@ -809,6 +959,9 @@ export function initNotesPage() {
       const path = folder.dataset.folder;
       closed.has(path) ? closed.delete(path) : closed.add(path);
       renderTree();
+    } else if (!note && isTreeBlank(event.target)) {
+      selection.replace([]);
+      paintSelection();
     }
   });
   function syncFilters() {
