@@ -4772,6 +4772,14 @@ html.light .rn-tab-ind { background: rgba(46, 134, 168, 0.16); }
   background-size: 48px 48px;
 }
 
+.ocr-image-stage.selectable {
+  cursor: crosshair;
+}
+
+.ocr-image-stage.selecting {
+  cursor: crosshair;
+}
+
 .ocr-image-stage img,
 .ocr-boxes {
   position: absolute;
@@ -4795,6 +4803,21 @@ html.light .rn-tab-ind { background: rgba(46, 134, 168, 0.16); }
   stroke: var(--yellow);
   stroke-width: 2px;
   stroke-linejoin: round;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ocr-boxes polygon.selected {
+  fill: rgba(0, 120, 212, 0.3);
+  stroke: #0078d4;
+}
+
+.ocr-selection-rect {
+  fill: rgba(0, 120, 212, 0.16);
+  stroke: #0078d4;
+  stroke-width: 2px;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
 }
 
 .ocr-image-empty {

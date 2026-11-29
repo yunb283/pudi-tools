@@ -116,6 +116,9 @@ export function initOcr() {
   let ready = false;
   let showBoxes = true;
   let detailsOpen = false;
+  let regionRanges = [];
+  let selectionRect = null;
+  let dragSelection = null;
   let loadVersion = 0;
 
   function setStatus(message, tone = '') {
@@ -144,8 +147,86 @@ export function initOcr() {
   function syncBoxes() {
     const visible = showBoxes && !!result?.regions?.length && !!entry;
     boxes.toggleAttribute('hidden', !visible);
+    stage.classList.toggle('selectable', visible);
     boxesButton.textContent = showBoxes ? '隐藏框' : '显示框';
     boxesButton.setAttribute('aria-pressed', String(showBoxes));
+  }
+
+  function syncImageSelection() {
+    const start = fullText.selectionStart;
+    const end = fullText.selectionEnd;
+    for (const polygon of boxes.querySelectorAll('polygon[data-region-index]')) {
+      const range = regionRanges[Number(polygon.dataset.regionIndex)];
+      const selected = !!range && end > start && range.start < end && range.end > start;
+      polygon.classList.toggle('selected', selected);
+    }
+  }
+
+  function selectRegionRange(first, last) {
+    const range = regionRanges[first];
+    const lastRange = regionRanges[last];
+    if (!range || !lastRange) return;
+    fullText.focus({ preventScroll: true });
+    fullText.setSelectionRange(range.start, lastRange.end);
+    syncImageSelection();
+  }
+
+  function clearTextSelection() {
+    fullText.setSelectionRange(fullText.selectionStart, fullText.selectionStart);
+    syncImageSelection();
+  }
+
+  function imagePoint(event) {
+    const matrix = boxes.getScreenCTM();
+    if (!matrix || !result) return null;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    if (point.x < 0 || point.y < 0 || point.x > result.width || point.y > result.height) return null;
+    return point;
+  }
+
+  function updateSelectionRect(event) {
+    if (!dragSelection || !selectionRect || !result) return;
+    const point = imagePoint(event) || dragSelection.current;
+    dragSelection.current = point;
+    const left = Math.min(dragSelection.start.x, point.x);
+    const top = Math.min(dragSelection.start.y, point.y);
+    selectionRect.setAttribute('x', String(left));
+    selectionRect.setAttribute('y', String(top));
+    selectionRect.setAttribute('width', String(Math.abs(point.x - dragSelection.start.x)));
+    selectionRect.setAttribute('height', String(Math.abs(point.y - dragSelection.start.y)));
+  }
+
+  function finishDragSelection(event) {
+    if (!dragSelection || event.pointerId !== dragSelection.pointerId) return;
+    updateSelectionRect(event);
+    const left = Math.min(dragSelection.start.x, dragSelection.current.x);
+    const top = Math.min(dragSelection.start.y, dragSelection.current.y);
+    const right = Math.max(dragSelection.start.x, dragSelection.current.x);
+    const bottom = Math.max(dragSelection.start.y, dragSelection.current.y);
+    const selected = [];
+    if (right - left >= 4 && bottom - top >= 4) {
+      result.regions.forEach((region, index) => {
+        const xs = region.points.map((point) => point.x);
+        const ys = region.points.map((point) => point.y);
+        const regionLeft = Math.min(...xs);
+        const regionRight = Math.max(...xs);
+        const regionTop = Math.min(...ys);
+        const regionBottom = Math.max(...ys);
+        if (regionLeft <= right && regionRight >= left && regionTop <= bottom && regionBottom >= top) {
+          selected.push(index);
+        }
+      });
+    }
+    if (selected.length) {
+      selectRegionRange(selected[0], selected[selected.length - 1]);
+      setStatus(`已框选 ${selected.length} 段文字`);
+    } else {
+      clearTextSelection();
+    }
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    selectionRect?.toggleAttribute('hidden', true);
+    dragSelection = null;
+    stage.classList.remove('selecting');
   }
 
   function releasePreview() {
@@ -157,6 +238,11 @@ export function initOcr() {
   function clearResults() {
     result = null;
     detailsOpen = false;
+    regionRanges = [];
+    dragSelection = null;
+    selectionRect?.remove();
+    selectionRect = null;
+    stage.classList.remove('selecting');
     fullText.value = '';
     elapsed.textContent = '';
     regionCount.textContent = '0 段';
@@ -199,6 +285,12 @@ export function initOcr() {
     const regions = output.regions;
     boxes.replaceChildren();
     boxes.setAttribute('viewBox', `0 0 ${output.width} ${output.height}`);
+    let offset = 0;
+    regionRanges = regions.map((region) => {
+      const range = { start: offset, end: offset + region.text.length };
+      offset += region.text.length + 1;
+      return range;
+    });
     const fragment = document.createDocumentFragment();
     regions.forEach((region, index) => {
       const points = Array.isArray(region.points) ? region.points : [];
@@ -207,6 +299,17 @@ export function initOcr() {
       polygon.setAttribute('vector-effect', 'non-scaling-stroke');
       polygon.dataset.regionIndex = String(index);
       polygon.appendChild(document.createElementNS(SVG_NS, 'title')).textContent = region.text;
+      polygon.addEventListener('click', (event) => {
+        event.stopPropagation();
+        selectRegionRange(index, index);
+        setStatus(`已选择第 ${index + 1} 段文字`);
+      });
+      polygon.addEventListener('dblclick', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        selectRegionRange(index, index);
+        setStatus(`已全选第 ${index + 1} 段文字`);
+      });
       boxes.appendChild(polygon);
 
       const item = document.createElement('article');
@@ -244,11 +347,18 @@ export function initOcr() {
       item.append(head, text, coordinates);
       fragment.appendChild(item);
     });
+    selectionRect = document.createElementNS(SVG_NS, 'rect');
+    selectionRect.classList.add('ocr-selection-rect');
+    selectionRect.setAttribute('vector-effect', 'non-scaling-stroke');
+    selectionRect.toggleAttribute('hidden', true);
+    boxes.appendChild(selectionRect);
     regionsBox.replaceChildren(fragment);
     regionsEmpty.hidden = regions.length > 0;
     if (!regions.length) regionsBox.appendChild(regionsEmpty);
     regionCount.textContent = `${regions.length} 段`;
     fullText.value = regions.map((region) => region.text).join('\n');
+    fullText.setSelectionRange(0, 0);
+    syncImageSelection();
     syncBoxes();
     syncControls();
   }
@@ -404,6 +514,36 @@ export function initOcr() {
   detailsButton.addEventListener('click', () => {
     detailsOpen = !detailsOpen;
     syncDetails();
+  });
+  fullText.addEventListener('select', syncImageSelection);
+  fullText.addEventListener('keyup', syncImageSelection);
+  fullText.addEventListener('click', syncImageSelection);
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === fullText) syncImageSelection();
+  });
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !result?.regions.length || boxes.hasAttribute('hidden')) return;
+    if (event.target instanceof Element && event.target.closest('polygon')) return;
+    const point = imagePoint(event);
+    if (!point) return;
+    dragSelection = { pointerId: event.pointerId, start: point, current: point };
+    selectionRect?.toggleAttribute('hidden', false);
+    stage.classList.add('selecting');
+    stage.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (!dragSelection || event.pointerId !== dragSelection.pointerId) return;
+    updateSelectionRect(event);
+    event.preventDefault();
+  });
+  stage.addEventListener('pointerup', finishDragSelection);
+  stage.addEventListener('pointercancel', (event) => {
+    if (!dragSelection || event.pointerId !== dragSelection.pointerId) return;
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    selectionRect?.toggleAttribute('hidden', true);
+    dragSelection = null;
+    stage.classList.remove('selecting');
   });
 
   clear();
