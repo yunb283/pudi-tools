@@ -1,6 +1,6 @@
 [package]
 name = "tauri-app"
-version = "0.1.54"
+version = "0.1.56"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2024"
@@ -50,6 +50,7 @@ windows-sys = { version = "0.52", features = [
     "Win32_Graphics_Dwm",
     # 电脑配置页：内存/开机时长、电源状态、显卡、分区
     "Win32_System_SystemInformation",
+    "Win32_System_EventLog",
     "Win32_System_Power",
     "Win32_Graphics_Gdi",
     "Win32_Storage_FileSystem",

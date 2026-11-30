@@ -810,6 +810,9 @@ function commitListOrder() {
   }
   sortTabsByDom();
   saveTabOrder();
+  // 仅改变子节点次序不会触发 ResizeObserver，底色需随新位置主动同步。
+  tabHover.classList.remove('on');
+  syncTabIndicator();
   // 手动拖过就是自定义次序（列表已经是这个次序了，不用重建，免得打断落位动画）
   if (sortMode !== 'custom') {
     sortMode = 'custom';

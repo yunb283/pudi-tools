@@ -50,6 +50,8 @@ export function initNotesPage() {
     prefs.stars = {};
   if (!prefs.selected || typeof prefs.selected !== 'object' || Array.isArray(prefs.selected))
     prefs.selected = {};
+  if (!prefs.noteOrder || typeof prefs.noteOrder !== 'object' || Array.isArray(prefs.noteOrder))
+    prefs.noteOrder = {};
   let root = '',
     entries = [],
     session = null,
@@ -332,14 +334,14 @@ export function initNotesPage() {
       }
     }
     const ordered = [...folders].sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }));
+    const savedOrder = Array.isArray(prefs.noteOrder[root]) ? prefs.noteOrder[root] : [];
+    const ranks = new Map(savedOrder.map((path, i) => [path, i]));
     const matches = (folder) => visible.some((e) => e.relative.startsWith(folder + '/'));
     const noteHTML = (note, depth) =>
       '<button class="note ' +
       (session?.relative === note.relative ? 'active' : '') +
       '" data-note="' +
       escapeHTML(note.relative) +
-      '" data-move-folder="' +
-      escapeHTML(folderOf(note.relative)) +
       '" style="--depth:' +
       depth +
       '" title="' +
@@ -390,11 +392,11 @@ export function initNotesPage() {
         })
         .join('');
       const direct = visible.filter((e) => folderOf(e.relative) === parent);
-      direct.sort((a, b) =>
-        filter === 'recent'
-          ? b.modified - a.modified
-          : a.relative.localeCompare(b.relative, 'zh-CN', { numeric: true }),
-      );
+      direct.sort((a, b) => {
+        if (filter === 'recent') return b.modified - a.modified;
+        return (ranks.get(a.relative) ?? Infinity) - (ranks.get(b.relative) ?? Infinity) ||
+          a.relative.localeCompare(b.relative, 'zh-CN', { numeric: true });
+      });
       return html + direct.map((e) => noteHTML(e, depth)).join('');
     }
     const html = branch('', 0);
@@ -1194,6 +1196,7 @@ export function initNotesPage() {
       session,
       busy,
       blocked,
+      canReorder: filter !== 'recent',
       selectedNotes: selection.paths,
     }),
     selectNotes(paths) {
@@ -1214,6 +1217,22 @@ export function initNotesPage() {
     writeDraft,
     fullPath,
     renderTree,
+    reorderNotes(paths, before) {
+      const folder = folderOf(paths[0]);
+      const saved = Array.isArray(prefs.noteOrder[root]) ? prefs.noteOrder[root] : [];
+      const ranks = new Map(saved.map((path, i) => [path, i]));
+      const siblings = entries.filter((e) => !e.folder && folderOf(e.relative) === folder)
+        .map((e) => e.relative)
+        .sort((a, b) => (ranks.get(a) ?? Infinity) - (ranks.get(b) ?? Infinity) ||
+          a.localeCompare(b, 'zh-CN', { numeric: true }));
+      const moving = siblings.filter((path) => paths.includes(path));
+      const remaining = siblings.filter((path) => !paths.includes(path));
+      const index = before === null ? remaining.length : remaining.indexOf(before);
+      if (index < 0) return;
+      remaining.splice(index, 0, ...moving);
+      prefs.noteOrder[root] = [...saved.filter((path) => folderOf(path) !== folder), ...remaining];
+      persistPrefs();
+    },
     updateHeader,
     sessionStatus,
     prepareInsertion: () => previewEditor.prepareInsertion(),
@@ -1240,6 +1259,8 @@ export function initNotesPage() {
       renderTree();
     },
     prefsMoved(from, to) {
+      if (Array.isArray(prefs.noteOrder[root]))
+        prefs.noteOrder[root] = prefs.noteOrder[root].map((path) => path === from ? to : path);
       if (prefs.stars[root + '/' + from]) {
         prefs.stars[root + '/' + to] = true;
         delete prefs.stars[root + '/' + from];
@@ -1250,6 +1271,9 @@ export function initNotesPage() {
     folderPathsChanged(from, to) {
       const prefix = from + '/';
       const remap = (path) => to + path.slice(from.length);
+      if (Array.isArray(prefs.noteOrder[root]))
+        prefs.noteOrder[root] = prefs.noteOrder[root].flatMap((path) =>
+          path.startsWith(prefix) ? (to ? [remap(path)] : []) : [path]);
       for (const entry of entries.filter((e) => !e.folder && e.relative.startsWith(prefix))) {
         const draft = getDraft(root, entry.relative);
         if (to && draft) {

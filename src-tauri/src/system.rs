@@ -129,6 +129,16 @@ fn human_duration(ms: u64) -> String {
     }
 }
 
+/// FILETIME 使用 100 ns 单位。事件时间不可用时返回 None；日志比本次内核
+/// 启动更旧时，以内核计时为上限，避免日志被清理后误用旧开机记录。
+fn elapsed_since_boot(boot: u64, now: u64, kernel_ms: u64) -> Option<u64> {
+    if boot == 0 {
+        return None;
+    }
+    now.checked_sub(boot)
+        .map(|ticks| (ticks / 10_000).min(kernel_ms))
+}
+
 /// 儒略日 → "YYYY-MM-DD"（civil_from_days，为了不只有一个字段就引日期库）
 fn date_from_days(days: i64) -> String {
     let z = days + 719_468;
@@ -161,7 +171,34 @@ fn date_from_unix(secs: u32) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::date_from_days;
+    use super::{date_from_days, elapsed_since_boot};
+
+    #[test]
+    fn fast_startup_uses_the_new_boot_instead_of_the_preserved_kernel_clock() {
+        let boot = 130_000_000_000_000_000;
+        let hour = 60 * 60 * 1_000;
+        // 内核已累计运行两天，但本次关机后重新开机只有一小时。
+        assert_eq!(
+            elapsed_since_boot(boot, boot + hour * 10_000, 48 * hour),
+            Some(hour)
+        );
+    }
+
+    #[test]
+    fn stale_boot_events_cannot_exceed_the_current_kernel_uptime() {
+        let boot = 130_000_000_000_000_000;
+        assert_eq!(
+            elapsed_since_boot(boot, boot + 86_400_000 * 10_000, 60_000),
+            Some(60_000)
+        );
+    }
+
+    #[test]
+    fn invalid_boot_times_do_not_underflow_or_report_epoch_sized_uptimes() {
+        assert_eq!(elapsed_since_boot(0, 130_000_000_000_000_000, 60_000), None);
+        assert_eq!(elapsed_since_boot(20_000, 10_000, 60_000), None);
+        assert_eq!(elapsed_since_boot(10_000, 10_000, 60_000), Some(0));
+    }
 
     #[test]
     fn days_to_date() {
@@ -178,13 +215,19 @@ mod tests {
 #[cfg(windows)]
 mod local {
     use super::{
-        InfoField, InfoGroup, PowerStatus, date_from_unix, field, group, human_bytes,
-        human_duration, human_freq, push,
+        InfoField, InfoGroup, PowerStatus, date_from_unix, elapsed_since_boot, field, group,
+        human_bytes, human_duration, human_freq, push,
     };
     use std::mem;
     use winreg::RegKey;
     use winreg::enums::HKEY_LOCAL_MACHINE;
     use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW};
+    use windows_sys::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, FILETIME, GetLastError};
+    use windows_sys::Win32::System::EventLog::{
+        EVT_VARIANT, EvtClose, EvtCreateRenderContext, EvtNext, EvtQuery, EvtQueryChannelPath,
+        EvtQueryReverseDirection, EvtRender, EvtRenderContextSystem, EvtRenderEventValues,
+        EvtSystemTimeCreated, EvtVarTypeFileTime,
+    };
     use windows_sys::Win32::Storage::FileSystem::{
         GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW,
     };
@@ -192,7 +235,7 @@ mod local {
         GetPwrCapabilities, GetSystemPowerStatus, SYSTEM_POWER_CAPABILITIES, SYSTEM_POWER_STATUS,
     };
     use windows_sys::Win32::System::SystemInformation::{
-        GetTickCount64, GlobalMemoryStatusEx, MEMORYSTATUSEX,
+        GetSystemTimeAsFileTime, GetTickCount64, GlobalMemoryStatusEx, MEMORYSTATUSEX,
     };
     use windows_sys::Win32::System::WindowsProgramming::DRIVE_FIXED;
     use windows_sys::Win32::UI::HiDpi::GetDpiForSystem;
@@ -367,9 +410,111 @@ mod local {
         out
     }
 
-    /// 面板顶部要单独显示「本次开机」：详细档不读基础档，所以给它一条自己的取数路径
+    struct EventHandle(isize);
+
+    impl EventHandle {
+        fn new(handle: isize) -> Option<Self> {
+            if handle == 0 { None } else { Some(Self(handle)) }
+        }
+    }
+
+    impl Drop for EventHandle {
+        fn drop(&mut self) {
+            unsafe {
+                EvtClose(self.0);
+            }
+        }
+    }
+
+    /// GetTickCount64 在快速启动关机后会延续旧内核计时。读取最新的真正开机
+    /// 事件：BootType 0 为完整启动，1 为快速启动，2（休眠唤醒）不重置本次开机。
+    fn latest_boot_time() -> Option<u64> {
+        let channel = wide("System");
+        let query = wide(
+            "*[System[Provider[@Name='Microsoft-Windows-Kernel-Boot'] and EventID=27] \
+             and EventData[Data[@Name='BootType']='0' or Data[@Name='BootType']='1']]",
+        );
+        let results = EventHandle::new(unsafe {
+            EvtQuery(
+                0,
+                channel.as_ptr(),
+                query.as_ptr(),
+                EvtQueryChannelPath | EvtQueryReverseDirection,
+            )
+        })?;
+        let mut event = 0;
+        let mut returned = 0;
+        if unsafe { EvtNext(results.0, 1, &mut event, 1_000, 0, &mut returned) } == 0 {
+            return None;
+        }
+        let event = EventHandle::new(event)?;
+        let context = EventHandle::new(unsafe {
+            EvtCreateRenderContext(0, std::ptr::null(), EvtRenderContextSystem)
+        })?;
+        let mut bytes = 0;
+        let mut count = 0;
+        unsafe {
+            EvtRender(
+                context.0,
+                event.0,
+                EvtRenderEventValues,
+                0,
+                std::ptr::null_mut(),
+                &mut bytes,
+                &mut count,
+            );
+        }
+        if unsafe { GetLastError() } != ERROR_INSUFFICIENT_BUFFER || bytes == 0 {
+            return None;
+        }
+        // 用 EVT_VARIANT 分配，保证缓冲区同时满足 API 要求的大小和对齐。
+        let capacity = (bytes as usize).div_ceil(mem::size_of::<EVT_VARIANT>());
+        let mut values: Vec<EVT_VARIANT> = vec![unsafe { mem::zeroed() }; capacity];
+        if unsafe {
+            EvtRender(
+                context.0,
+                event.0,
+                EvtRenderEventValues,
+                bytes,
+                values.as_mut_ptr().cast(),
+                &mut bytes,
+                &mut count,
+            )
+        } == 0
+            || count <= EvtSystemTimeCreated as u32
+        {
+            return None;
+        }
+        let created = &values[EvtSystemTimeCreated as usize];
+        if created.Type != EvtVarTypeFileTime as u32 {
+            return None;
+        }
+        Some(unsafe { created.Anonymous.FileTimeVal })
+    }
+
+    /// 顶部和基础配置共用本次开机时长。缺少开机记录时显示未知，避免回退到
+    /// 会跨快速启动关机累计的内核计时。
     pub fn uptime() -> String {
-        human_duration(unsafe { GetTickCount64() })
+        let boot = latest_boot_time();
+        let mut now: FILETIME = unsafe { mem::zeroed() };
+        unsafe {
+            GetSystemTimeAsFileTime(&mut now);
+        }
+        let now = (u64::from(now.dwHighDateTime) << 32) | u64::from(now.dwLowDateTime);
+        let kernel_ms = unsafe { GetTickCount64() };
+        let elapsed = boot.and_then(|boot| elapsed_since_boot(boot, now, kernel_ms));
+        elapsed.map(human_duration).unwrap_or_default()
+    }
+
+    #[cfg(test)]
+    mod boot_tests {
+        #[test]
+        #[ignore = "requires a readable local Windows System event log"]
+        fn reads_the_current_windows_boot_event() {
+            let boot = super::latest_boot_time().expect("Windows boot event should be readable");
+            assert!(boot > 0);
+            assert!(!super::uptime().is_empty());
+        }
     }
 
     pub fn power_status() -> PowerStatus {
@@ -457,10 +602,7 @@ mod local {
                         .unwrap_or_default(),
                 ),
             );
-            push(
-                &mut v,
-                field("本次开机", human_duration(unsafe { GetTickCount64() })),
-            );
+            push(&mut v, field("本次开机", uptime()));
             groups.extend(group("系统", v));
         }
 
@@ -775,10 +917,12 @@ pub async fn sysinfo_detail() -> Result<serde_json::Value, String> {
         .map_err(|e| format!("任务执行异常：{e}"))?
 }
 
-/// 面板顶部的「本次开机」：微秒级的一个 API 调用，不值得走 basic 那一整套注册表读取
+/// 面板顶部的「本次开机」：事件日志查询放到后台，避免阻塞窗口线程。
 #[tauri::command]
-pub fn sysinfo_uptime() -> String {
-    local::uptime()
+pub async fn sysinfo_uptime() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(local::uptime)
+        .await
+        .map_err(|e| format!("任务执行异常：{e}"))
 }
 
 #[tauri::command]

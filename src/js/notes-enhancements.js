@@ -1,5 +1,6 @@
 import { imageMarkup, resizeMarkdownImage } from './notes-content.js';
 import { initNoteImageViewer } from './notes-image-viewer.js';
+import { initNoteTreeDrag } from './notes-tree-drag.js';
 
 const parent = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 const nameOf = (path) => path.split('/').at(-1);
@@ -14,9 +15,7 @@ export function initNotesEnhancements(ctx) {
     actionMode = '',
     actionPath = '',
     actionFolder = false,
-    actionPaths = [],
-    dragging = null,
-    suppressClick = false;
+    actionPaths = [];
   const node = (tag, attrs = {}, html = '') => {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -104,7 +103,6 @@ export function initNotesEnhancements(ctx) {
     '笔记库根目录',
   );
   $('tree').before(dropRoot);
-  $('tree').dataset.moveFolder = '';
 
   function hideMenu() {
     menu.hidden = true;
@@ -378,85 +376,14 @@ export function initNotesEnhancements(ctx) {
     }
   });
 
-  $('tree').addEventListener('pointerdown', (event) => {
-    const row = event.target.closest('[data-note]');
-    if (
-      !row ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      state().busy
-    )
-      return;
-    event.preventDefault();
-    row.focus({ preventScroll: true });
-    interaction = true;
-    dragging = {
-      path: row.dataset.note,
-      paths: state().selectedNotes.includes(row.dataset.note)
-        ? [...state().selectedNotes]
-        : [row.dataset.note],
-      x: event.clientX,
-      y: event.clientY,
-      active: false,
-      target: null,
-    };
-    row.setPointerCapture(event.pointerId);
+  initNoteTreeDrag({
+    tree: $('tree'),
+    dropRoot,
+    state,
+    reorder: ctx.reorderNotes,
+    move: (paths, folder) => { void withBusy(() => moveNotes(paths, folder)); },
+    interaction: (active) => { interaction = active; },
   });
-  const dragLabel = node('div', { class: 'nt-drag-label', hidden: '' });
-  page.append(dragLabel);
-  document.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
-    if (!dragging.active && Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) < 7)
-      return;
-    event.preventDefault();
-    dragging.active = true;
-    interaction = true;
-    dragLabel.hidden = false;
-    dragLabel.textContent =
-      dragging.paths.length > 1 ? dragging.paths.length + ' 篇笔记' : nameOf(dragging.path);
-    dragLabel.style.left = event.clientX + 13 + 'px';
-    dragLabel.style.top = event.clientY + 13 + 'px';
-    dragging.target?.classList.remove('nt-drop-over');
-    const hovered = document
-      .elementFromPoint(event.clientX, event.clientY)
-      ?.closest('[data-folder],[data-move-folder]');
-    dragging.target =
-      hovered && ($('tree').contains(hovered) || hovered === dropRoot) ? hovered : null;
-    dragging.target?.classList.add('nt-drop-over');
-    const rect = $('tree').getBoundingClientRect();
-    if (event.clientY < rect.top + 28) $('tree').scrollTop -= 12;
-    if (event.clientY > rect.bottom - 28) $('tree').scrollTop += 12;
-  });
-  function endDrag(event) {
-    if (!dragging) return;
-    const drag = dragging;
-    dragging = null;
-    interaction = false;
-    dragLabel.hidden = true;
-    drag.target?.classList.remove('nt-drop-over');
-    if (!drag.active) return;
-    suppressClick = true;
-    setTimeout(() => {
-      suppressClick = false;
-    }, 0);
-    if (event.type === 'pointercancel' || !drag.target) return;
-    const folder = drag.target.dataset.folder ?? drag.target.dataset.moveFolder;
-    void withBusy(() => moveNotes(drag.paths, folder));
-  }
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
-  $('tree').addEventListener(
-    'click',
-    (event) => {
-      if (suppressClick) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    },
-    true,
-  );
 
   const shell = page.querySelector('.shell'),
     area = $('editorArea');

@@ -364,7 +364,7 @@ export function initSysInfo() {
     }
   }
 
-  // 顶部这一栏跟着两档配置一起刷：读的是系统运行时长，一个 API 调用，不占详细档的 WMI 时间
+  // 顶部这一栏跟着两档配置一起刷，按最近一次实际开机计时，不占详细档的 WMI 时间。
   async function loadUptime() {
     try {
       const val = await window.__TAURI__.core.invoke('sysinfo_uptime');
